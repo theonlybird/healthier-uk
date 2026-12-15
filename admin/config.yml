@@ -42,7 +42,8 @@ collections:
       - { name: imageAlt, label: "Image description", widget: string, required: false }
       - { name: body, label: "The post", widget: markdown }
       - { name: description, label: "Search-engine description", widget: text, required: false }
-      - { name: submittedBy, label: "Submitted by (email)", widget: string, required: false }
+      - { name: submittedBy, label: "Submitted by (email)", widget: string, required: false,
+          hint: "Older submissions only. New ones are emailed to the hello@ inbox instead, so the address is never stored on the website." }
       - { name: submittedAt, label: "Submitted at", widget: datetime, required: false }
 
   # ---------------------------------------------------------------- live blogs
@@ -111,7 +112,7 @@ collections:
           hint: "Published. The form allowed 50 characters. Clear it if they would rather not be contacted." }
       - { name: description, label: "Search-engine description", widget: text, required: false }
       - { name: submittedBy, label: "Submitted by (email)", widget: string, required: false,
-          hint: "Never published — it is here so you can reply to them." }
+          hint: "Older submissions only. New ones are emailed to the hello@ inbox instead, so the address is never stored on the website." }
       - { name: submittedAt, label: "Submitted at", widget: datetime, required: false }
 
   # --------------------------------------------------------------- casebook
@@ -127,6 +128,62 @@ collections:
     summary: "{{title}} — {{fields.town}}"
     sortable_fields: [date, title]
     fields: *casebookFields
+
+  # ------------------------------------------------------------ members bay
+  - name: memberSubmissions
+    label: "Members — awaiting review"
+    label_singular: "member listing"
+    description: >
+      Organisations that joined through the "Join the coalition" form and asked to
+      be listed on the members page. Nothing here is on the live site. Check the
+      name, website and summary, edit anything you want to change, then set
+      "Show on the members page" to on and save. Their contact details are not
+      here: those went to the hello@ inbox, so they are never stored on the website.
+    folder: src/members
+    extension: md
+    format: frontmatter
+    create: false
+    filter: { field: published, value: false }
+    summary: "{{name}} ({{submittedAt | date('DD/MM/YYYY')}})"
+    sortable_fields: [submittedAt, name]
+    fields: &memberFields
+      - { name: published, label: "Show on the members page", widget: boolean, default: false }
+      - { name: name, label: "Organisation name", widget: string }
+      - { name: website, label: "Website", widget: string, required: false,
+          hint: "The full address, starting https://" }
+      - name: region
+        label: "Region"
+        widget: relation
+        collection: casebookRegions
+        file: regions
+        required: false
+        search_fields: ["casebookRegions.*.name"]
+        display_fields: ["casebookRegions.*.name"]
+        value_field: "casebookRegions.*.slug"
+      - { name: logo, label: "Logo", widget: image, required: false,
+          hint: "Optional. Shown on their card. A square or landscape logo on a white background works best." }
+      - { name: summary, label: "About their work", widget: markdown, required: false,
+          hint: "Shown on their page. The form allowed 800 words." }
+      - { name: links, label: "Links to their work or publications", widget: markdown, required: false,
+          hint: "One per line. Shown on their page." }
+      - { name: date, label: "Joined", widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { name: submittedAt, label: "Submitted at", widget: datetime, required: false }
+
+  # --------------------------------------------------------------- members
+  - name: members
+    label: "Members"
+    label_singular: "member listing"
+    description: "Organisations shown on the members page. Add one by hand with New, or approve one from Members — awaiting review."
+    folder: src/members
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{name}}"
+    identifier_field: name
+    filter: { field: published, value: true }
+    summary: "{{name}}"
+    sortable_fields: [name, date]
+    fields: *memberFields
 
   # ---------------------------------------------------------------- news
   - name: news
@@ -297,6 +354,69 @@ collections:
       - { name: introImage, label: "Intro picture", widget: image, required: false }
       - { name: introImageAlt, label: "Intro picture description", widget: string, required: false }
       - { name: nextClass, label: "Next button style", widget: hidden, required: false }
+
+  # ------------------------------------------------ join, contact, settings
+  - name: forms
+    label: "Join & contact pages"
+    description: >
+      The words on the "Join the coalition" and "Contact us" pages. The form fields
+      themselves are fixed, so nothing you change here can break what people send us.
+    files:
+      - name: join
+        label: "Join the coalition page"
+        file: src/_data/cms/join.json
+        fields:
+          - { name: heading, label: "Heading", widget: string }
+          - { name: lead, label: "Standfirst", widget: text, hint: "The larger line under the heading." }
+          - { name: intro, label: "Introduction above the form", widget: text }
+          - { name: stepsHeading, label: "Heading of the 'what happens next' box", widget: string }
+          - name: steps
+            label: "What happens next"
+            label_singular: step
+            widget: list
+            field: { name: step, label: Step, widget: text }
+          - { name: commsHeading, label: "Heading above the contact choices", widget: string }
+          - { name: commsHint, label: "Note under that heading", widget: text }
+          - name: commsOptions
+            label: "Contact choices (the tick boxes)"
+            label_singular: choice
+            widget: list
+            summary: "{{fields.label}}"
+            hint: >
+              Each tick box is a separate permission. People only hear from us about
+              the ones they tick, and every sign-up email records the exact wording
+              they saw. You can reword a choice, add one or remove one.
+            fields:
+              - { name: label, label: "Wording", widget: string }
+              - { name: key, label: "Reference", widget: string,
+                  pattern: ['^[a-z0-9_]{1,30}$', "Lower case letters, numbers and underscores only"],
+                  hint: "Lower case, no spaces, e.g. roundtables. Do not change it once people have signed up, or their earlier choice can no longer be matched." }
+          - { name: listingLabel, label: "Wording of the 'list us on the members page' tick box", widget: text }
+          - { name: successHeading, label: "Thank-you heading", widget: string }
+          - { name: successText, label: "Thank-you message", widget: text }
+      - name: contact
+        label: "Contact us page"
+        file: src/_data/cms/contact.json
+        fields:
+          - { name: heading, label: "Heading", widget: string }
+          - { name: lead, label: "Standfirst", widget: text }
+          - { name: sideHeading, label: "Heading beside the form", widget: string }
+          - { name: sideText, label: "Text beside the form", widget: text }
+          - { name: coChairs, label: "Coalition co-chairs", widget: string }
+          - { name: mediaText, label: "Media and policy enquiries box", widget: text }
+          - { name: successText, label: "Message shown after someone sends the form", widget: text }
+
+  - name: settings
+    label: "Site settings"
+    files:
+      - name: site
+        label: "Site settings"
+        file: src/_data/cms/site.json
+        fields:
+          - { name: email, label: "Public email address", widget: string,
+              hint: "Shown on the contact page and in the forms. Messages from the website's forms are sent to the address set up in Cloudflare, not this one, so change both together." }
+          - { name: turnstileSiteKey, label: "Spam check site key (technical)", widget: string, required: false,
+              hint: "Leave this alone unless Theo asks. It switches on Cloudflare's spam check on every form." }
 
   # -------------------------------------------------------- casebook regions
   - name: casebookRegions

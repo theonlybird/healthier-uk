@@ -24,6 +24,12 @@ module.exports = function (eleventyConfig) {
     c.getFilteredByGlob("src/casebook/*.md").filter(live)
       .sort((a, b) => new Date(b.data.date) - new Date(a.data.date)));
 
+  // Member organisations that asked to be listed, alphabetically. Like the
+  // Casebook, a listing awaiting review has no page and is not in the list.
+  eleventyConfig.addCollection("members", (c) =>
+    c.getFilteredByGlob("src/members/*.md").filter(live)
+      .sort((a, b) => String(a.data.name || "").localeCompare(String(b.data.name || ""), "en-GB")));
+
   eleventyConfig.addCollection("team", (c) =>
     (c.getAll()[0]?.data?.team || []).filter((m) => m.published !== false)
       .sort((a, b) => (a.order || 0) - (b.order || 0)));

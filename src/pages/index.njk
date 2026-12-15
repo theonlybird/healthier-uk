@@ -22,7 +22,7 @@ pageShell: true
             together everyone working to make those conditions better — across all four nations.
           </p>
           <div class="btn-group" style="margin-top:2rem;">
-            <a href="contact.html" class="btn btn-primary btn-lg">Join the coalition</a>
+            <a href="join.html" class="btn btn-primary btn-lg">Join the coalition</a>
             <a href="about-us.html" class="btn btn-outline btn-lg">What we stand for</a>
           </div>
           <div class="hero-stats">
@@ -143,7 +143,7 @@ pageShell: true
       </div>
 
       <div class="text-center" style="margin-top:2.75rem;">
-        <a href="contact.html" class="btn btn-accent btn-lg">Add your name</a>
+        <a href="join.html" class="btn btn-accent btn-lg">Add your name</a>
       </div>
     </div>
   </section>
@@ -338,10 +338,23 @@ pageShell: true
               and events you can turn up to. No noise.</p>
           </div>
           <div>
-            <form class="newsletter-form" data-ajax="true">
+            {#- Sends to /api/join as kind=subscribe. Pressing Subscribe is the consent,
+                so the newsletter choice is sent as ticked, with its wording, for the record. #}
+            <form class="newsletter-form" data-endpoint="/api/join" data-email="{{ cms.site.email }}"
+                  data-success="Thank you. You're signed up, and we've sent a confirmation to your inbox.">
+              <input type="hidden" name="kind" value="subscribe">
+              <input type="hidden" name="offered_newsletter" value="The Healthier UK newsletter (signed up with the newsletter box on the home page)">
+              <input type="hidden" name="comms_newsletter" value="on">
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="nl-hp">Leave this empty</label>
+                <input type="text" id="nl-hp" name="hp_extra" tabindex="-1" autocomplete="off">
+              </div>
               <label class="form-label" for="nl-email" style="color:#fff; width:100%;">Your email address</label>
-              <input type="email" id="nl-email" class="form-control" placeholder="you@example.co.uk" required>
+              <input type="email" id="nl-email" name="email1" class="form-control" placeholder="you@example.co.uk" maxlength="254" required autocomplete="email">
               <button type="submit" class="btn btn-accent">Subscribe</button>
+              <p class="newsletter-small">Only the newsletter, nothing else. Unsubscribe at any time. <a href="privacy.html">How we use your email</a>.</p>
+              {% include "partials/turnstile.njk" %}
+              <p class="form-error" role="alert" hidden></p>
             </form>
           </div>
         </div>
@@ -369,19 +382,26 @@ pageShell: true
         <div class="reveal reveal-d1">
           <div class="form-card">
             <h3 style="margin-bottom:1.25rem;">Send a quick message</h3>
-            <form class="contact-form" data-ajax="true">
+            <form class="contact-form" data-endpoint="/api/contact" data-email="{{ cms.site.email }}"
+                  data-success="{{ cms.contact.successText }}">
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="home-hp">Leave this empty</label>
+                <input type="text" id="home-hp" name="hp_extra" tabindex="-1" autocomplete="off">
+              </div>
               <div class="form-group">
                 <label class="form-label" for="home-name">Your name</label>
-                <input type="text" id="home-name" class="form-control" placeholder="Jane Doe" required>
+                <input type="text" id="home-name" name="name" class="form-control" placeholder="Jane Doe" maxlength="100" required autocomplete="name">
               </div>
               <div class="form-group">
                 <label class="form-label" for="home-email">Email address</label>
-                <input type="email" id="home-email" class="form-control" placeholder="jane@example.co.uk" required>
+                <input type="email" id="home-email" name="email" class="form-control" placeholder="jane@example.co.uk" maxlength="254" required autocomplete="email">
               </div>
               <div class="form-group">
                 <label class="form-label" for="home-message">Message</label>
-                <textarea id="home-message" class="form-control" rows="3" placeholder="How would you like to get involved?" required></textarea>
+                <textarea id="home-message" name="message" class="form-control" rows="3" maxlength="5000" placeholder="How would you like to get involved?" required></textarea>
               </div>
+              {% include "partials/turnstile.njk" %}
+              <p class="form-error" role="alert" hidden></p>
               <button type="submit" class="btn btn-accent" style="width:100%;">Send message</button>
             </form>
           </div>

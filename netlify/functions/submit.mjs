@@ -1,21 +1,23 @@
 /**
- * POST /api/submit — the contributor holding bay (Netlify build).
+ * NETLIFY COPY, generated from functions/api/submit.js by
+ * tools/sync-netlify-functions.js. Edit that file and re-run the script.
  *
- * Identical behaviour to functions/api/submit.js (the Cloudflare version):
- * takes a submission from contribute.html and writes it into the repository as an
- * UNPUBLISHED draft. Nothing here can put anything on the live site — every file it
- * writes carries `published: false`, and Eleventy filters those out at build time.
+ * POST /api/submit — the contributor holding bay.
  *
- * Keep the two in step if you change either. Only the wrapper differs:
- * Netlify Functions v2 exports a default handler and reads process.env;
- * Cloudflare Pages Functions export onRequestPost and receive env as an argument.
+ * Takes a blog submission from contribute.html and writes it into the repository
+ * as an UNPUBLISHED draft. Nothing here can put anything on the live site:
+ * every file it writes carries `published: false`, and Eleventy filters those out
+ * at build time. An editor turns a draft into a live post in the CMS at /admin.
  *
- * Required environment variables (Netlify → Site configuration → Environment variables):
+ * Required environment variables (Cloudflare Pages → Settings → Variables):
  *   GITHUB_TOKEN     fine-grained PAT or GitHub App token, Contents: read & write
  *   GITHUB_REPO      e.g. "theonlybird/healthier-uk"
  *   GITHUB_BRANCH    e.g. "main"
  * Optional:
  *   TURNSTILE_SECRET enables spam protection (pair with the site key on the form)
+ *   RESEND_API_KEY, MAIL_TO, MAIL_FROM   when set, each submission is emailed to
+ *                    the inbox with the sender's address, and the address is NOT
+ *                    written into the (public) repository. See notifyInbox().
  */
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -33,8 +35,8 @@ const slugify = (s) =>
 
 const countWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
-const yaml = (v) =>
-  '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
+/** YAML-safe double-quoted scalar. */
+const yaml = (v) => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
 
 class GitHub {
   constructor(env) {
@@ -73,9 +75,16 @@ class GitHub {
   }
 }
 
-const toBase64 = (bytes) => Buffer.from(bytes).toString('base64');
-const encodeText = (text) => Buffer.from(text, 'utf8').toString('base64');
-const decodeBase64 = (b64) => Buffer.from(b64.replace(/\n/g, ''), 'base64').toString('utf8');
+const toBase64 = (bytes) => {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+};
+
+const encodeText = (text) => toBase64(new TextEncoder().encode(text));
 
 async function verifyTurnstile(env, token, ip) {
   if (!env.TURNSTILE_SECRET) return true; // not configured yet
@@ -90,12 +99,12 @@ async function verifyTurnstile(env, token, ip) {
   return d.success === true;
 }
 
-/** Add or update the contributor in team.json, retrying on a concurrent write. */
+/** Add or update the contributor in team.json, retrying once on a concurrent write. */
 async function upsertMember(gh, member) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const file = await gh.get('src/_data/cms/team.json');
     if (!file) throw new Error('cms/team.json not found in the repository');
-    const doc = JSON.parse(decodeBase64(file.content));
+    const doc = JSON.parse(atob(file.content.replace(/\n/g, '')));
     const team = doc.team;
 
     const existing = team.find((m) => m.slug === member.slug);
@@ -122,9 +131,40 @@ async function upsertMember(gh, member) {
   throw new Error('Could not update the team file — please try again');
 }
 
-export default async function handler(request) {
-  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+/**
+ * Tell the Healthier UK inbox about a new submission, including the sender's
+ * email address, so that address does not have to be written into the
+ * repository (which is public). Returns true if the email went. If Resend is not
+ * set up, or the send fails, it returns false and the caller stores the address
+ * in the file as before, so it is never lost.
+ */
+async function notifyInbox(env, { subject, rows, replyTo }) {
+  if (!env.RESEND_API_KEY || !env.MAIL_TO || !env.MAIL_FROM) return false;
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const shown = rows.filter(([, v]) => v);
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM,
+        to: [env.MAIL_TO],
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        subject,
+        text: shown.map(([k, v]) => `${k}: ${v}`).join('\n'),
+        html: '<div style="font-family:Arial,sans-serif;font-size:14px">' +
+          shown.map(([k, v]) => `<p style="margin:0 0 6px"><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('') +
+          '</div>',
+      }),
+    });
+    return r.ok;
+  } catch (err) {
+    return false;
+  }
+}
 
+export default async function handler(request) {
   const env = process.env;
   try {
     if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
@@ -135,8 +175,7 @@ export default async function handler(request) {
     const field = (n) => (form.get(n) || '').toString().trim();
 
     const ok = await verifyTurnstile(
-      env, field('cf-turnstile-response'),
-      request.headers.get('x-nf-client-connection-ip') || request.headers.get('x-forwarded-for')
+      env, field('cf-turnstile-response'), request.headers.get('x-nf-client-connection-ip')
     );
     if (!ok) return json({ error: 'spam check failed, please reload and try again' }, 400);
 
@@ -161,6 +200,7 @@ export default async function handler(request) {
     const postSlug = `${authorSlug}-${slugify(title)}`.slice(0, 80);
     const stamp = new Date().toISOString().slice(0, 10);
 
+    // ---- images -----------------------------------------------------------
     const saveImage = async (fieldName, targetBase) => {
       const file = form.get(fieldName);
       if (!file || typeof file === 'string' || file.size === 0) return '';
@@ -180,6 +220,19 @@ export default async function handler(request) {
     const photo = await saveImage('photo', `team-${authorSlug}`);
     const image = await saveImage('image', `blog-${postSlug}`);
 
+    // ---- tell the inbox ----------------------------------------------------
+    const notified = await notifyInbox(env, {
+      subject: `New blog awaiting review: ${title}`,
+      replyTo: field('authorEmail'),
+      rows: [
+        ['Title', title],
+        ['From', `${authorName}, ${field('role')}, ${field('org')}`],
+        ['Email', field('authorEmail')],
+        ['Review it', `${(env.SITE_URL || 'https://healthieruk.org').replace(/\/+$/, '')}/admin/ (under "Awaiting review")`],
+      ],
+    });
+
+    // ---- the draft post ---------------------------------------------------
     const frontMatter = [
       '---',
       `title: ${yaml(title)}`,
@@ -191,7 +244,7 @@ export default async function handler(request) {
       `description: ${yaml(field('summary'))}`,
       `lead: ${yaml(field('lead'))}`,
       'published: false',
-      `submittedBy: ${yaml(field('authorEmail'))}`,
+      notified ? '' : `submittedBy: ${yaml(field('authorEmail'))}`,
       `submittedAt: ${yaml(new Date().toISOString())}`,
       '---',
       // filter(Boolean) drops the optional image lines — and would also drop a

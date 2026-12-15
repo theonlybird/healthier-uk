@@ -1,0 +1,188 @@
+---
+layout: "layouts/base.njk"
+title: "Join the coalition"
+description: "Join Healthier UK. Community groups, charities, councils, clinicians, researchers, businesses and individuals are all welcome, and it costs nothing."
+permalink: "/join.html"
+section: "join"
+cta: false
+---
+{#
+  The words on this page are edited at /admin under "Join & contact pages"
+  (src/_data/cms/join.json). The fields are fixed here, so nothing an editor
+  changes can break what reaches /api/join.
+
+  Every contact choice is sent twice: offered_<key> with its exact wording for
+  every box on the page, and comms_<key> for the boxes that are ticked. The
+  inbox email quotes the wording back, which makes it the consent record.
+#}
+  <div class="page-header" id="join-intro">
+    <div class="container container-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="separator">/</span>
+        <span class="current">Join</span>
+      </nav>
+      <h1>{{ cms.join.heading }}</h1>
+      <p class="lead">{{ cms.join.lead }}</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container container-narrow">
+
+      <div class="card mb-5" id="join-steps" style="background-color:var(--color-bg-alt); border-left:4px solid var(--color-accent-salmon);">
+        <h3>{{ cms.join.stepsHeading }}</h3>
+        <ol style="margin:0.75rem 0 0; padding-left:1.35rem; list-style:decimal;">
+          {% for step in cms.join.steps %}<li style="margin-bottom:.4rem;">{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <p class="join-intro-text" id="join-intro-text">{{ cms.join.intro }}</p>
+
+      <form id="join-form" class="contribute-form" novalidate data-email="{{ cms.site.email }}">
+        <input type="hidden" name="kind" value="join">
+        <input type="hidden" name="regionName" id="regionName" value="">
+        <div class="visually-hidden" aria-hidden="true">
+          <label for="hp_extra">Leave this empty</label>
+          <input type="text" id="hp_extra" name="hp_extra" tabindex="-1" autocomplete="off">
+        </div>
+
+        <fieldset class="form-block">
+          <legend><h2>About you</h2></legend>
+
+          <div class="field">
+            <span class="field-label" id="joiningAs-label">I am joining <span class="req" aria-hidden="true">*</span></span>
+            <div class="choice-row" role="radiogroup" aria-labelledby="joiningAs-label">
+              <label class="choice"><input type="radio" name="joiningAs" value="organisation" checked> On behalf of an organisation</label>
+              <label class="choice"><input type="radio" name="joiningAs" value="individual"> As an individual</label>
+            </div>
+          </div>
+
+          <div data-for-org>
+            <div class="field">
+              <label for="orgName">Organisation name <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="orgName" name="orgName" required maxlength="120" autocomplete="organization">
+            </div>
+
+            <div class="field">
+              <label for="orgWebsite">Website</label>
+              <input type="text" id="orgWebsite" name="orgWebsite" maxlength="200" inputmode="url" autocomplete="url" placeholder="https://">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="region">Where are you based?</label>
+            <select id="region" name="region">
+              <option value="">Choose a region&hellip;</option>
+              {% for r in casebookRegions %}<option value="{{ r.slug }}">{{ r.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-block">
+          <legend><h2>Contact details</h2></legend>
+          <p class="hint" style="margin-top:-.5rem; margin-bottom:1.2rem;" data-for-org>The main contact is the person we write to first.</p>
+
+          <div class="field">
+            <label for="name1">Name <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="name1" name="name1" required maxlength="100" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="email1">Email <span class="req" aria-hidden="true">*</span></label>
+            <input type="email" id="email1" name="email1" required maxlength="254" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="role1">Role or job title</label>
+            <input type="text" id="role1" name="role1" maxlength="100" autocomplete="organization-title">
+          </div>
+
+          <details class="extra-contacts" data-for-org>
+            <summary>Add up to two more contacts</summary>
+            <p class="hint">They will only hear from us about your membership. If they would also like updates, they can join themselves.</p>
+            {% for i in [2, 3] %}
+            <div class="extra-contact">
+              <h3>Contact {{ i }}</h3>
+              <div class="field">
+                <label for="name{{ i }}">Name</label>
+                <input type="text" id="name{{ i }}" name="name{{ i }}" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="email{{ i }}">Email</label>
+                <input type="email" id="email{{ i }}" name="email{{ i }}" maxlength="254">
+              </div>
+              <div class="field">
+                <label for="role{{ i }}">Role or job title</label>
+                <input type="text" id="role{{ i }}" name="role{{ i }}" maxlength="100">
+              </div>
+            </div>
+            {% endfor %}
+          </details>
+        </fieldset>
+
+        <fieldset class="form-block">
+          <legend><h2>Your work</h2></legend>
+          <p class="hint" style="margin-top:-.5rem; margin-bottom:1.2rem;">All optional. It helps us connect you with the right people{% if cms.join.listingLabel %}, and if you ask to be listed, the summary and links appear on the members page{% endif %}.</p>
+
+          <div class="field">
+            <label for="summary">About your work</label>
+            <textarea id="summary" name="summary" rows="10" maxlength="7000" data-wordlimit="800"
+                      placeholder="What you do, who with, and where."></textarea>
+            <p class="hint"><span class="wordcount" data-for="summary">0</span> of 800 words</p>
+          </div>
+
+          <div class="field">
+            <label for="links">Links to your website or publications</label>
+            <textarea id="links" name="links" rows="3" maxlength="1000"
+                      placeholder="One per line"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="lookingFor">What are you looking for from Healthier UK?</label>
+            <textarea id="lookingFor" name="lookingFor" rows="7" maxlength="4500" data-wordlimit="500"
+                      placeholder="Connections, evidence, a voice in policy, ideas to borrow…"></textarea>
+            <p class="hint"><span class="wordcount" data-for="lookingFor">0</span> of 500 words</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-block comms-block">
+          <legend><h2>{{ cms.join.commsHeading }}</h2></legend>
+          <p class="hint" style="margin-top:-.5rem; margin-bottom:1.2rem;">{{ cms.join.commsHint }}</p>
+          {% for o in cms.join.commsOptions %}
+          <input type="hidden" name="offered_{{ o.key }}" value="{{ o.label }}">
+          <div class="field field-check">
+            <input type="checkbox" id="comms_{{ o.key }}" name="comms_{{ o.key }}">
+            <label for="comms_{{ o.key }}">{{ o.label }}</label>
+          </div>
+          {% endfor %}
+        </fieldset>
+
+        {% if cms.join.listingLabel %}
+        <div class="field field-check" data-for-org>
+          <input type="checkbox" id="listing" name="listing">
+          <label for="listing">{{ cms.join.listingLabel }}</label>
+          <input type="hidden" name="listingWording" value="{{ cms.join.listingLabel }}">
+        </div>
+        {% endif %}
+
+        <p class="hint">We use your details only to run your membership and for the things you ticked. Read our <a href="privacy.html">privacy notice</a>.</p>
+
+        {% include "partials/turnstile.njk" %}
+
+        <p class="form-error" id="join-error" role="alert" hidden></p>
+
+        <div class="btn-group" style="margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary btn-lg" id="join-submit-btn">Join Healthier UK</button>
+        </div>
+      </form>
+
+      <div id="join-success" class="card" hidden
+           style="text-align:center; padding:3.5rem 2rem; background-color:var(--color-bg-alt);">
+        <h2 style="margin-bottom:0.75rem;">{{ cms.join.successHeading }}</h2>
+        <p style="color:var(--hu-text-muted); max-width:46ch; margin:0 auto 1.75rem;">{{ cms.join.successText }}</p>
+        <a href="index.html" class="btn btn-accent">Back to the home page</a>
+      </div>
+
+    </div>
+  </section>

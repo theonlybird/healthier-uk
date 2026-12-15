@@ -231,15 +231,47 @@
   }
 
   /* ----------------------------------------------------------------- Forms */
+  // The contact form and the newsletter box: short forms that send straight to
+  // a function (data-endpoint) and swap themselves for a thank-you line. They
+  // keep the browser's own required/email checks, so there is no novalidate.
   function initForms() {
-    document.querySelectorAll('form[data-ajax="true"]').forEach(function (form) {
+    document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
+      var errorBox = form.querySelector('.form-error');
+      var button = form.querySelector('button[type="submit"]');
+      var label = button ? button.textContent : '';
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var isNewsletter = form.classList.contains('newsletter-form');
-        toast(isNewsletter
-          ? 'Thanks for signing up — we’ll be in touch.'
-          : 'Thanks for getting in touch — we’ll reply soon.');
-        form.reset();
+        if (errorBox) errorBox.hidden = true;
+        button.setAttribute('aria-busy', 'true');
+        button.disabled = true;
+        button.textContent = 'Sending\u2026';
+
+        fetch(form.getAttribute('data-endpoint'), { method: 'POST', body: new FormData(form) })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; })
+              .then(function (d) { return { ok: r.ok, d: d }; });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.d && res.d.error ? res.d.error : 'it did not go through');
+            var done = document.createElement('p');
+            done.className = 'form-done';
+            done.setAttribute('role', 'status');
+            done.setAttribute('tabindex', '-1');
+            done.textContent = form.getAttribute('data-success') || 'Thank you.';
+            form.parentNode.replaceChild(done, form);
+            done.focus({ preventScroll: true });
+          })
+          .catch(function (err) {
+            button.removeAttribute('aria-busy');
+            button.disabled = false;
+            button.textContent = label;
+            var email = form.getAttribute('data-email');
+            var msg = 'Sorry, we could not send that just now (' + err.message + '). Please try again' +
+              (email ? ', or email us at ' + email + '.' : '.');
+            if (errorBox) { errorBox.textContent = msg; errorBox.hidden = false; }
+            else toast(msg);
+          });
       });
     });
   }
@@ -327,6 +359,9 @@
     { form: 'casebook-form',   error: 'casebook-error', success: 'casebook-success',
       button: 'casebook-submit-btn', endpoint: '/api/submit-casebook',
       hide: ['casebook-intro', 'casebook-steps'],     files: ['image'] },
+    { form: 'join-form',       error: 'join-error',     success: 'join-success',
+      button: 'join-submit-btn',     endpoint: '/api/join',
+      hide: ['join-intro', 'join-steps', 'join-intro-text'], files: [] },
   ].forEach(setup);
 
   function setup(cfg) {
@@ -426,8 +461,52 @@
         .catch(function (err) {
           button.removeAttribute('aria-busy');
           button.textContent = buttonLabel;
-          fail('Sorry — we could not send that just now (' + err.message + '). Please try again, or email the team.');
+          var email = form.getAttribute('data-email');
+          fail('Sorry — we could not send that just now (' + err.message + '). Please try again, or ' +
+               (email ? 'email us at ' + email + '.' : 'email the team.'));
         });
+    });
+  }
+})();
+
+/* ------------------------------------------------------------------ *
+ * Join form — organisation or individual.
+ *
+ * The organisation-only parts (its name and website, extra contacts, the
+ * members-page listing) are hidden AND disabled for an individual: disabled
+ * fields are left out of the submission, and the organisation name stops being
+ * required. The region's readable name rides along for the inbox email.
+ * ------------------------------------------------------------------ */
+(function initJoinForm() {
+  var form = document.getElementById('join-form');
+  if (!form) return;
+  var orgOnly = form.querySelectorAll('[data-for-org]');
+  var orgName = document.getElementById('orgName');
+
+  function sync() {
+    var checked = form.querySelector('input[name="joiningAs"]:checked');
+    var isOrg = !checked || checked.value === 'organisation';
+    Array.prototype.forEach.call(orgOnly, function (el) {
+      el.hidden = !isOrg;
+      Array.prototype.forEach.call(el.querySelectorAll('input, textarea, select'), function (f) {
+        f.disabled = !isOrg;
+      });
+    });
+    if (orgName) {
+      if (isOrg) orgName.setAttribute('required', '');
+      else orgName.removeAttribute('required');
+    }
+  }
+  form.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'joiningAs') sync();
+  });
+  sync();
+
+  var region = document.getElementById('region');
+  var regionName = document.getElementById('regionName');
+  if (region && regionName) {
+    region.addEventListener('change', function () {
+      regionName.value = region.value ? region.options[region.selectedIndex].text : '';
     });
   }
 })();

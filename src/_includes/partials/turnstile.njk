@@ -1,0 +1,9 @@
+{#
+  Cloudflare's spam check. Nothing appears until a site key is entered under
+  Site settings at /admin (and TURNSTILE_SECRET is set in Cloudflare), so the
+  forms work without it in the meantime. Its script is loaded once, in base.njk. The widget adds a hidden
+  cf-turnstile-response field to the form it sits in, which the functions verify.
+#}
+{%- if cms.site.turnstileSiteKey %}
+<div class="cf-turnstile" data-sitekey="{{ cms.site.turnstileSiteKey }}" style="margin-top:1rem;"></div>
+{%- endif %}

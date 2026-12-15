@@ -1,0 +1,13 @@
+{# One organisation on the members page. data-search and data-region drive the
+   search box and region filter shared with the blogs and the Casebook. #}
+<a href="member-{{ m.fileSlug }}.html" class="post-card member-card"
+   data-region="{{ m.data.region }}"
+   data-search="{{ m.data.name }} {{ casebookRegions | regionName(m.data.region) }} {{ m.data.summary }}">
+  {% if m.data.logo %}<div class="member-card-logo"><img src="{{ m.data.logo | imageUrl }}" alt="{{ m.data.name }} logo" loading="lazy"></div>{% endif %}
+  <div class="post-card-body">
+    {% set rn = casebookRegions | regionName(m.data.region) %}{% if rn %}<span class="post-date">{{ rn }}</span>{% endif %}
+    <h3 class="post-title">{{ m.data.name }}</h3>
+    {% if m.data.summary %}<p class="post-excerpt">{{ m.data.summary | truncateWords(30) }}</p>{% endif %}
+    <span class="post-readmore">About {{ m.data.name }} &rarr;</span>
+  </div>
+</a>

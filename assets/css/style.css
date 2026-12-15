@@ -1435,3 +1435,55 @@ a.team-card:hover .team-card-blogs { color: var(--hu-coral-dark); }
    position relative to the heading.
    -------------------------------------------------------------------------- */
 .page-header + .section { padding-top: clamp(1.5rem, 2.5vw, 2.5rem); }
+
+/* ---------- Join form ---------- */
+.join-intro-text { margin-bottom: 2.25rem; }
+.contribute-form .field-label {
+  display: block; font-weight: 700; font-family: var(--font-display);
+  color: var(--hu-ink); margin-bottom: .5rem;
+}
+.contribute-form .choice-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.contribute-form label.choice {
+  display: inline-flex; align-items: center; gap: .55rem; margin: 0;
+  font-weight: 400; font-family: var(--font-body);
+  padding: .7rem 1.1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  background: var(--color-bg); cursor: pointer;
+}
+.contribute-form label.choice:has(input:checked) {
+  border-color: var(--color-primary-dark); background: var(--color-bg-alt);
+}
+.contribute-form .comms-block .field-check { margin-bottom: .6rem; }
+.contribute-form .extra-contacts {
+  margin-top: .5rem; padding: 1rem 1.25rem; border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+.contribute-form .extra-contacts summary {
+  cursor: pointer; font-weight: 700; font-family: var(--font-display); color: var(--hu-ink);
+}
+.contribute-form .extra-contacts[open] summary { margin-bottom: .75rem; }
+.contribute-form .extra-contact { margin-top: 1.25rem; }
+.contribute-form .extra-contact h3 { font-size: 1.05rem; margin: 0 0 .75rem; }
+
+/* ---------- Short forms (contact, newsletter) ---------- */
+.contact-form .form-error, .newsletter-form .form-error {
+  width: 100%; margin: 1rem 0 0; padding: .8rem 1rem; border-radius: var(--radius-md);
+  background: #fff1ee; border-left: 4px solid var(--color-accent-salmon); color: var(--hu-ink);
+}
+.contact-form button[aria-busy="true"], .newsletter-form button[aria-busy="true"] { opacity: .65; }
+.form-done {
+  padding: 1.1rem 1.25rem; border-radius: var(--radius-md);
+  background: var(--color-bg-alt); border-left: 4px solid var(--color-primary-dark);
+  color: var(--hu-ink); font-weight: 600;
+}
+.form-done:focus { outline: none; }
+.newsletter-box .form-done { background: rgba(255,255,255,.12); border-left-color: #fff; color: #fff; }
+.newsletter-small { width: 100%; margin: .25rem 0 0; font-size: .85rem; }
+.newsletter-box .newsletter-small a { color: #fff; text-decoration: underline; }
+
+/* ---------- Members ---------- */
+.member-card-logo {
+  aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
+  background: #fff; padding: 1.5rem; border-bottom: 1px solid var(--color-border);
+}
+.member-card-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.content-body img.member-logo { width: auto; max-width: 240px; max-height: 120px; margin: 0 0 2rem; }

@@ -8,6 +8,7 @@
 {% if cta %}{% include "partials/cta.njk" %}{% endif %}
 </main>
 {% include "partials/footer.njk" %}
-<script src="assets/js/main.js"></script>
+<script src="assets/js/main.js"></script>{% if cms.site.turnstileSiteKey %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
 </body>
 </html>

@@ -1,0 +1,59 @@
+---
+layout: layouts/base.njk
+title: "Our members"
+description: "Organisations across the four nations that have joined the Healthier UK coalition."
+permalink: "/members.html"
+section: "about"
+cta: true
+---
+  <div class="page-header">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="separator">/</span>
+        <span class="current">Our members</span>
+      </nav>
+      <h1>Our members</h1>
+      <p class="lead">Organisations across the four nations that have joined the Healthier UK coalition. Anyone can join, and it costs nothing.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+
+      {% if collections.members | length %}
+      <div class="blog-search casebook-filters">
+        <label class="visually-hidden" for="members-search-input">Search the members</label>
+        <input type="search" id="members-search-input" class="blog-search-input"
+               data-search-target="#members-grid" data-search-noun="member"
+               placeholder="Search by name, place or the work they do" autocomplete="off">
+        <label class="visually-hidden" for="members-region">Filter by region</label>
+        <select id="members-region" class="casebook-region-select" data-region-filter="#members-grid">
+          <option value="">Everywhere in the UK</option>
+          {% for r in casebookRegions %}<option value="{{ r.slug }}">{{ r.name }}</option>
+          {% endfor %}
+        </select>
+        <p class="blog-search-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="grid-3" id="members-grid">
+        {% for m in collections.members %}{% include "partials/membercard.njk" %}
+        {% endfor %}
+      </div>
+
+      <p style="margin-top:2.5rem; color:var(--hu-text-muted); font-size:.95rem;">
+        Organisations appear here when they ask to be listed. Individual members are not listed.
+      </p>
+      {% else %}
+      <div class="card" style="text-align:center; padding:3.5rem 2rem;">
+        <h2 style="margin-bottom:0.75rem;">Our members will appear here</h2>
+        <p style="color:var(--hu-text-muted); max-width:52ch; margin:0 auto 1.75rem;">
+          Organisations that join the coalition can ask to be listed on this page,
+          with a link to their website and a few words about their work.
+        </p>
+        <a href="join.html" class="btn btn-accent">Join the coalition</a>
+      </div>
+      {% endif %}
+
+    </div>
+  </section>

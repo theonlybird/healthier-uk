@@ -1,0 +1,23 @@
+{
+  "heading": "Join the coalition",
+  "lead": "Healthier UK is open to everyone who wants to create the conditions for health where they live: community groups, charities, councils, clinicians, researchers, businesses and individuals. It costs nothing to join.",
+  "intro": "Tell us a little about yourself and how you would like to be involved. It takes about five minutes. Only the questions marked with a star are needed. The longer ones help us connect you with the right people, but you can leave them blank.",
+  "stepsHeading": "What happens after you join",
+  "steps": [
+    "You are added to the coalition straight away, and we send a short welcome email to confirm it.",
+    "If you asked to be listed, we check your entry before it appears on the members page.",
+    "We only contact you about the things you tick, and you can change your mind at any time by replying to any email from us."
+  ],
+  "commsHeading": "What would you like to hear from us about?",
+  "commsHint": "Tick as many as you like, or none. This applies to the main contact only. Anyone else you name above will only hear from us about your membership, unless they sign up themselves.",
+  "commsOptions": [
+    { "key": "events", "label": "Invitations to events, roundtables and meetings" },
+    { "key": "newsletter", "label": "The Healthier UK newsletter" },
+    { "key": "alerts", "label": "Alerts and announcements, such as consultations and policy news" },
+    { "key": "development", "label": "Being involved in developing Healthier UK" },
+    { "key": "connections", "label": "Being put in touch with other members working on similar things" }
+  ],
+  "listingLabel": "Please list our organisation on the Healthier UK members page: our name, a link to our website and the summary of our work below.",
+  "successHeading": "Welcome to Healthier UK",
+  "successText": "Thank you for joining. We have sent a welcome email to the address you gave us. If it has not arrived in a few minutes, please check your junk folder."
+}

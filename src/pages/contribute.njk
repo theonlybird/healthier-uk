@@ -122,7 +122,7 @@ cta: false
           <label for="consent">I am happy for Healthier UK to publish this post, my name, role, photo and organisation on the website. <span class="req" aria-hidden="true">*</span></label>
         </div>
 
-        <div id="turnstile-holder" data-sitekey=""></div>
+        {% include "partials/turnstile.njk" %}
 
         <p class="form-error" id="form-error" role="alert" hidden></p>
 

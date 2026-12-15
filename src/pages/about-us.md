@@ -9,8 +9,8 @@ callout: ''
 ctaBox:
   heading: Join the movement
   text: Discover how your organisation can contribute to building a healthier, more resilient UK.
-  url: contact.html
-  buttonLabel: Get in touch
+  url: join.html
+  buttonLabel: Join the coalition
 featureCard: null
 cardsHeading: ''
 cards: []

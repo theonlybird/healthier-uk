@@ -57,6 +57,64 @@ cannot publish anything — every file it writes carries `published: false`.
 
 ---
 
+## 2a. Email: the join form, contact form and newsletter box (Resend)
+
+Every form on the site now sends something real. Personal details never go into the
+repository, because it is public: they are emailed to the Healthier UK inbox, and the
+join and newsletter forms also add the person to a contact list in Resend.
+
+| Form | Sends to | What happens |
+|---|---|---|
+| `/join.html` | `/api/join` | Inbox email (the record, including the exact wording of every choice they ticked or left), contact added to Resend with one `consent_<key>` property per choice, welcome email to the main contact, and, for an organisation that asks, a draft listing under **Members — awaiting review** |
+| Newsletter box on the home page | `/api/join` (`kind=subscribe`) | Inbox email, contact added with `consent_newsletter = yes`, confirmation email |
+| `/contact.html` and the home page message form | `/api/contact` | Inbox email with Reply-To set to the sender |
+| Blogs and Casebook | `/api/submit`, `/api/submit-casebook` | As before, plus an inbox email with the sender's address. When that email goes, the address is **no longer written into the repository**. If Resend is not set up, they behave exactly as they did |
+
+### Setting it up
+
+1. William creates `hello@healthieruk.org` and the Resend account, and invites Theo
+   (see the "Setting up hello@healthieruk.org and Resend" doc).
+2. In Resend: **Domains → Add domain** → `healthieruk.org`, region **EU (Ireland)**, then
+   **Sign in to Cloudflare** to add the DNS records automatically. Leave **receiving
+   switched off**: turning it on would send all mail for the domain to Resend instead of
+   the hello@ inbox.
+3. **API Keys → Create** with **Full access**. Sending-only is not enough: the contact
+   list needs the contacts endpoints.
+4. Cloudflare Pages → **Settings → Variables and secrets**, for Production:
+
+   | Name | Value | |
+   |---|---|---|
+   | `RESEND_API_KEY` | the key from step 3 | encrypted |
+   | `MAIL_TO` | `hello@healthieruk.org` | |
+   | `MAIL_FROM` | `Healthier UK <hello@healthieruk.org>` | |
+   | `RESEND_SEGMENT_ID` | optional: a Resend segment to put every new contact in | |
+
+5. Redeploy (any push, or **Deployments → Retry**). Then test each form once: join as an
+   organisation with the listing ticked, subscribe on the home page, send a contact
+   message. Check the inbox, the Resend contact list and /admin.
+
+Until the variables are set, the join, newsletter and contact forms answer with "not set
+up yet" and point people to the email address, so it is safe to deploy the pages first.
+
+The first sign-up creates the contact properties in Resend automatically.
+
+### Things editors can change at /admin
+
+- **Join & contact pages**: every word on both pages, including the tick-box choices.
+  A choice's *Reference* must not change once people have signed up.
+- **Site settings**: the public email address, and the spam-check site key.
+- **Members — awaiting review** and **Members**: approve listings, or add one by hand.
+- **Website pages → Privacy notice**.
+
+If the email address ever changes, change both **Site settings** and `MAIL_TO`.
+
+### The Netlify copies
+
+`netlify/functions/*.mjs` are generated from `functions/api/*.js`. After changing a
+function, run `node tools/sync-netlify-functions.js`.
+
+---
+
 ## 2b. Netlify instead of Cloudflare Pages
 
 Both are set up and either works. Pick one; do not run both against the same domain.
@@ -137,10 +195,8 @@ removing one is deleting it.
 ## 4. Spam protection on the public form (optional but do it before launch)
 
 1. **Turnstile → Add site**, hostname = your domain, widget mode **Managed**.
-2. Put the **site key** into the `data-sitekey` attribute of `<div id="turnstile-holder">`
-   in `src/pages/contribute.njk`, and add this before `</body>` in
-   `src/_includes/layouts/base.njk`:
-   `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`
+2. Put the **site key** into **Site settings → Spam check site key** at /admin. That
+   switches the widget on for every form on the site.
 3. Put the **secret key** into the `TURNSTILE_SECRET` variable above.
 
 Until this is configured the form still works — it just is not spam-protected, so

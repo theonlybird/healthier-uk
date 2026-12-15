@@ -1,25 +1,32 @@
 /**
- * POST /api/submit-casebook — the Casebook holding bay (Netlify build).
+ * NETLIFY COPY, generated from functions/api/submit-casebook.js by
+ * tools/sync-netlify-functions.js. Edit that file and re-run the script.
  *
- * Identical behaviour to functions/api/submit-casebook.js (the Cloudflare
- * version): takes a case study from submit-casebook.html and writes it into the
- * repository as an UNPUBLISHED entry. Nothing here can put anything on the live
- * site — every file it writes carries `published: false`, and both the
- * collection filter and the computed permalink keep it out of the build.
+ * POST /api/submit-casebook — the Casebook holding bay.
  *
- * Keep the two in step if you change either. Only the wrapper differs:
- * Netlify Functions v2 exports a default handler and reads process.env;
- * Cloudflare Pages Functions export onRequestPost and receive env as an argument.
+ * Takes a case study from submit-casebook.html and writes it into the repository
+ * as an UNPUBLISHED entry. Like /api/submit it can never put anything on the live
+ * site: every file it writes carries `published: false`, and both the collection
+ * filter and the computed permalink in casebook.11tydata.js keep it out of the
+ * build until an editor turns it on at /admin.
  *
- * Like the Cloudflare version, this writes ONE file and touches neither
- * team.json nor organisations.json — see that file for why.
+ * Deliberately different from the blog submission in one way: this writes ONE
+ * file and touches nothing else. No team.json, no organisations.json. The
+ * Casebook is expected to run to hundreds of entries, and threading each of them
+ * through the curated people and organisation records would turn two small,
+ * hand-tended files into a dumping ground — and make every submission a
+ * read-modify-write race on the same two files. The organisation and the contact
+ * live in the entry itself, as free text.
  *
- * Required environment variables (Netlify → Site configuration → Environment variables):
+ * Required environment variables (Cloudflare Pages → Settings → Variables):
  *   GITHUB_TOKEN     fine-grained PAT or GitHub App token, Contents: read & write
  *   GITHUB_REPO      e.g. "theonlybird/healthier-uk"
  *   GITHUB_BRANCH    e.g. "main"
  * Optional:
  *   TURNSTILE_SECRET enables spam protection (pair with the site key on the form)
+ *   RESEND_API_KEY, MAIL_TO, MAIL_FROM   when set, each submission is emailed to
+ *                    the inbox with the sender's address, and the address is NOT
+ *                    written into the (public) repository. See notifyInbox().
  */
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -155,6 +162,39 @@ async function freeSlug(gh, base) {
   throw new Error('could not find a free filename for this project');
 }
 
+/**
+ * Tell the Healthier UK inbox about a new submission, including the sender's
+ * email address, so that address does not have to be written into the
+ * repository (which is public). Returns true if the email went. If Resend is not
+ * set up, or the send fails, it returns false and the caller stores the address
+ * in the file as before, so it is never lost.
+ */
+async function notifyInbox(env, { subject, rows, replyTo }) {
+  if (!env.RESEND_API_KEY || !env.MAIL_TO || !env.MAIL_FROM) return false;
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const shown = rows.filter(([, v]) => v);
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM,
+        to: [env.MAIL_TO],
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        subject,
+        text: shown.map(([k, v]) => `${k}: ${v}`).join('\n'),
+        html: '<div style="font-family:Arial,sans-serif;font-size:14px">' +
+          shown.map(([k, v]) => `<p style="margin:0 0 6px"><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('') +
+          '</div>',
+      }),
+    });
+    return r.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
 export default async function handler(request) {
   const env = process.env;
   try {
@@ -224,6 +264,18 @@ export default async function handler(request) {
       );
     }
 
+    // ---- tell the inbox ----------------------------------------------------
+    const notified = await notifyInbox(env, {
+      subject: `New case study awaiting review: ${values.title}`,
+      replyTo: submitterEmail,
+      rows: [
+        ['Project', values.title],
+        ['Where', values.town],
+        ['Sent by', submitterEmail],
+        ['Review it', `${(env.SITE_URL || 'https://healthieruk.org').replace(/\/+$/, '')}/admin/ (under "Casebook — awaiting review")`],
+      ],
+    });
+
     // ---- the entry ---------------------------------------------------------
     // Every section is front matter. The body is empty on purpose: the layout
     // renders the nine headings in a fixed order, so there is no free-form
@@ -246,7 +298,7 @@ export default async function handler(request) {
       values.furtherReading ? `furtherReading: ${yaml(values.furtherReading)}` : '',
       values.contact ? `contact: ${yaml(values.contact)}` : '',
       `description: ${yaml(values.healthChallenge.replace(/\s+/g, ' ').slice(0, 155))}`,
-      `submittedBy: ${yaml(submitterEmail)}`,
+      notified ? '' : `submittedBy: ${yaml(submitterEmail)}`,
       `submittedAt: ${yaml(new Date().toISOString())}`,
       '---',
     ].filter(Boolean).join('\n') + '\n';

@@ -12,6 +12,9 @@
  *   GITHUB_BRANCH    e.g. "main"
  * Optional:
  *   TURNSTILE_SECRET enables spam protection (pair with the site key on the form)
+ *   RESEND_API_KEY, MAIL_TO, MAIL_FROM   when set, each submission is emailed to
+ *                    the inbox with the sender's address, and the address is NOT
+ *                    written into the (public) repository. See notifyInbox().
  */
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -125,6 +128,39 @@ async function upsertMember(gh, member) {
   throw new Error('Could not update the team file — please try again');
 }
 
+/**
+ * Tell the Healthier UK inbox about a new submission, including the sender's
+ * email address, so that address does not have to be written into the
+ * repository (which is public). Returns true if the email went. If Resend is not
+ * set up, or the send fails, it returns false and the caller stores the address
+ * in the file as before, so it is never lost.
+ */
+async function notifyInbox(env, { subject, rows, replyTo }) {
+  if (!env.RESEND_API_KEY || !env.MAIL_TO || !env.MAIL_FROM) return false;
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const shown = rows.filter(([, v]) => v);
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM,
+        to: [env.MAIL_TO],
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        subject,
+        text: shown.map(([k, v]) => `${k}: ${v}`).join('\n'),
+        html: '<div style="font-family:Arial,sans-serif;font-size:14px">' +
+          shown.map(([k, v]) => `<p style="margin:0 0 6px"><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('') +
+          '</div>',
+      }),
+    });
+    return r.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
@@ -180,6 +216,18 @@ export async function onRequestPost({ request, env }) {
     const photo = await saveImage('photo', `team-${authorSlug}`);
     const image = await saveImage('image', `blog-${postSlug}`);
 
+    // ---- tell the inbox ----------------------------------------------------
+    const notified = await notifyInbox(env, {
+      subject: `New blog awaiting review: ${title}`,
+      replyTo: field('authorEmail'),
+      rows: [
+        ['Title', title],
+        ['From', `${authorName}, ${field('role')}, ${field('org')}`],
+        ['Email', field('authorEmail')],
+        ['Review it', `${(env.SITE_URL || 'https://healthieruk.org').replace(/\/+$/, '')}/admin/ (under "Awaiting review")`],
+      ],
+    });
+
     // ---- the draft post ---------------------------------------------------
     const frontMatter = [
       '---',
@@ -192,7 +240,7 @@ export async function onRequestPost({ request, env }) {
       `description: ${yaml(field('summary'))}`,
       `lead: ${yaml(field('lead'))}`,
       'published: false',
-      `submittedBy: ${yaml(field('authorEmail'))}`,
+      notified ? '' : `submittedBy: ${yaml(field('authorEmail'))}`,
       `submittedAt: ${yaml(new Date().toISOString())}`,
       '---',
       // filter(Boolean) drops the optional image lines — and would also drop a

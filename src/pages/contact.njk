@@ -6,6 +6,8 @@ permalink: "/contact.html"
 section: "contact"
 cta: false
 ---
+{# The words here are edited at /admin under "Join & contact pages"; the email
+   address under "Site settings". The form sends to /api/contact. #}
 
 <!-- Page Header -->
   <div class="page-header">
@@ -15,8 +17,8 @@ cta: false
         <span class="separator">/</span>
         <span class="current">Contact</span>
       </nav>
-      <h1>Come and say hello</h1>
-      <p class="lead">We'd love to hear from you. Whether you're interested in collaborating, sharing research, or supporting our work across the UK.</p>
+      <h1>{{ cms.contact.heading }}</h1>
+      <p class="lead">{{ cms.contact.lead }}</p>
     </div>
   </div>
 
@@ -25,45 +27,61 @@ cta: false
     <div class="container">
       <div class="grid-2" style="align-items:flex-start;">
         <div>
-          <h2>Come and talk to us</h2>
-          <p class="lead">
-            Whether you are a health professional, local authority officer, researcher, charity leader, or resident champion, we invite you to join our national mission.
-          </p>
+          <h2>{{ cms.contact.sideHeading }}</h2>
+          <p class="lead">{{ cms.contact.sideText }}</p>
 
           <div style="margin: 2.5rem 0;">
             <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">Direct enquiries</h3>
-            <p style="margin-bottom:0.25rem;"><strong>Email:</strong> <a href="mailto:william.bird@intelligenthealth.co.uk" style="color:var(--color-accent-salmon); font-weight:600;">william.bird@intelligenthealth.co.uk</a></p>
-            <p><strong>Coalition Co-Chairs:</strong> College of Medicine &amp; British Society of Lifestyle Medicine</p>
+            <p style="margin-bottom:0.25rem;"><strong>Email:</strong> <a href="mailto:{{ cms.site.email }}" style="color:var(--color-accent-salmon); font-weight:600;">{{ cms.site.email }}</a></p>
+            {% if cms.contact.coChairs %}<p><strong>Coalition Co-Chairs:</strong> {{ cms.contact.coChairs }}</p>{% endif %}
           </div>
 
           <div class="highlight-box">
-            <p><strong>Media &amp; policy enquiries:</strong> For parliamentary briefings, press commentary, and conference appearances, please get in touch using the form or direct email.</p>
+            <p><strong>Want to join?</strong> Anyone can join the coalition, and it costs nothing. <a href="join.html">Join Healthier UK</a>.</p>
           </div>
+
+          {% if cms.contact.mediaText %}
+          <div class="highlight-box">
+            <p><strong>Media &amp; policy enquiries:</strong> {{ cms.contact.mediaText }}</p>
+          </div>
+          {% endif %}
         </div>
 
         <div>
           <div class="form-card">
             <h3 style="margin-bottom:1.5rem;">Send us a message</h3>
-            <form class="contact-form" data-ajax="true">
+            <form class="contact-form" data-endpoint="/api/contact" data-email="{{ cms.site.email }}"
+                  data-success="{{ cms.contact.successText }}">
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="contact-hp">Leave this empty</label>
+                <input type="text" id="contact-hp" name="hp_extra" tabindex="-1" autocomplete="off">
+              </div>
+
               <div class="form-group">
                 <label class="form-label" for="contact-name">Full Name</label>
-                <input type="text" id="contact-name" class="form-control" placeholder="Dr/Mr/Ms Your Name" required>
+                <input type="text" id="contact-name" name="name" class="form-control" placeholder="Dr/Mr/Ms Your Name" maxlength="100" required autocomplete="name">
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="contact-email">Email Address</label>
-                <input type="email" id="contact-email" class="form-control" placeholder="you@organisation.org" required>
+                <input type="email" id="contact-email" name="email" class="form-control" placeholder="you@organisation.org" maxlength="254" required autocomplete="email">
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="contact-org">Organisation / Role (Optional)</label>
-                <input type="text" id="contact-org" class="form-control" placeholder="e.g. NHS Trust, Council, Charity">
+                <input type="text" id="contact-org" name="organisation" class="form-control" placeholder="e.g. NHS Trust, Council, Charity" maxlength="150">
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="contact-message">Message</label>
-                <textarea id="contact-message" class="form-control" rows="5" placeholder="How would you like to get involved or collaborate?" required></textarea>
+                <textarea id="contact-message" name="message" class="form-control" rows="5" maxlength="5000" placeholder="How would you like to get involved or collaborate?" required></textarea>
               </div>
+
+              <p style="font-size:.86rem; color:var(--hu-text-muted); margin:0 0 1rem;">We only use your details to reply to you. <a href="privacy.html">Privacy notice</a>.</p>
+
+              {% include "partials/turnstile.njk" %}
+
+              <p class="form-error" role="alert" hidden></p>
 
               <button type="submit" class="btn btn-accent" style="width:100%;">Send message</button>
             </form>
@@ -72,5 +90,3 @@ cta: false
       </div>
     </div>
   </section>
-
-  <!-- Footer -->

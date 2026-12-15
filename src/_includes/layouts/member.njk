@@ -1,0 +1,57 @@
+---
+layout: layouts/base.njk
+---
+{#
+  One member organisation. The summary and links were written by the
+  organisation on the public join form, so they go through the `markdown`
+  filter (html:false) and never `| safe` on their own.
+#}
+  <div class="page-header">
+    <div class="container container-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="separator">/</span>
+        <a href="members.html">Our members</a>
+        <span class="separator">/</span>
+        <span class="current">{{ name }}</span>
+      </nav>
+      <span class="post-date" style="display:block; margin-bottom:0.5rem;">
+        {% set rn = casebookRegions | regionName(region) %}{% if rn %}{{ rn }} &bull; {% endif %}Member since {{ date | ukdate }}
+      </span>
+      <h1>{{ name }}</h1>
+      {% if website %}<p style="margin-top:1rem;"><a href="{{ website }}" class="btn btn-accent btn-sm" rel="noopener" target="_blank">Visit their website &nearr;</a></p>{% endif %}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container container-narrow content-body">
+
+      {% if logo %}
+      <img src="{{ logo | imageUrl }}" alt="{{ name }} logo" class="member-logo" loading="lazy">
+      {% endif %}
+
+      {% if summary %}
+      <section class="casebook-section">
+        <h2>About their work</h2>
+        {{ summary | markdown(1) | safe }}
+      </section>
+      {% endif %}
+
+      {% if links %}
+      <section class="casebook-section">
+        <h2>Find out more</h2>
+        {{ links | markdown(1) | safe }}
+      </section>
+      {% endif %}
+
+      <p class="casebook-provenance">
+        {{ name }} is a member of the Healthier UK coalition. This page was written by
+        them and checked by the Healthier UK team before publication.
+      </p>
+
+      <div style="margin-top:2.5rem; padding-top:2rem; border-top:1px solid var(--color-border); display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <a href="members.html" class="btn btn-outline">&larr; All members</a>
+        <a href="join.html" class="btn btn-accent">Join the coalition</a>
+      </div>
+    </div>
+  </section>
