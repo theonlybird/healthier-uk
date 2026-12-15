@@ -160,9 +160,17 @@ blockquote {
   font-weight: 700;
   line-height: 1.4;
   color: var(--hu-ink);
-  padding: 1.75rem 0 1.75rem 2rem;
-  border-left: 5px solid var(--hu-green-bright);
-  margin: 2rem 0;
+  padding: 0;
+  margin: 2.5rem 0 2rem;
+}
+/* A big green opening quote mark instead of a stripe down the side. */
+blockquote::before {
+  content: "\201C";
+  display: block;
+  font-size: 4.5rem;
+  line-height: .9;
+  height: 2.6rem;
+  color: var(--hu-green-bright);
 }
 
 /* Handwritten-feel eyebrow */
@@ -843,16 +851,43 @@ body.revealing .page-shell { animation: page-rise 1s var(--ease) forwards; }
 .team-card-role { font-weight: 700; color: var(--hu-green-deep); font-size: .92rem; margin-bottom: .2rem; }
 .team-card-org { color: var(--hu-text-muted); font-size: .88rem; }
 
-/* Highlight box */
-.highlight-box {
-  background: #fff;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--hu-border-soft);
-  border-left: 6px solid var(--hu-green-bright);
-  padding: 1.75rem 1.9rem;
-  margin: 2rem 0;
-  box-shadow: var(--shadow-sm);
+/* Notes and callouts ---------------------------------------------------
+   Info boxes are leaf-shaped panels (two soft corners, two tight ones, like
+   the petals in the logo) with a pair of petals pinned over the top edge.
+   No coloured stripe down the side.
+
+   .note             cream, coral petals: "what happens next", tips
+   .note-green       pale green, green petals: letters, longer asides
+   .highlight-box    pale green, green petals: callouts inside page text
+*/
+.note, .highlight-box {
+  position: relative;
+  border-radius: 10px 36px 10px 36px;
+  padding: 2.15rem clamp(1.4rem, 3vw, 2.1rem) 1.8rem;
 }
+.note { background: var(--hu-cream-deep); margin-top: 2.25rem; }
+.note-green, .highlight-box { background: #EAF4E2; }
+.highlight-box { margin: 2.5rem 0 2rem; }
+.note::before, .note::after,
+.highlight-box::before, .highlight-box::after {
+  content: "";
+  position: absolute;
+  border-radius: 0 100% 0 100%;   /* a petal: two points, two curves */
+  pointer-events: none;
+}
+.note::before, .highlight-box::before {
+  width: 30px; height: 30px; top: -12px; left: 1.6rem;
+  background: var(--hu-coral);
+  transform: rotate(-12deg);
+}
+.note::after, .highlight-box::after {
+  width: 20px; height: 20px; top: -6px; left: calc(1.6rem + 24px);
+  background: var(--hu-green-bright);
+  transform: rotate(58deg);
+}
+.note-green::before, .highlight-box::before { background: var(--hu-green); }
+.note-green::after, .highlight-box::after { background: var(--hu-sun, #F2B33D); }
+.note > :last-child { margin-bottom: 0; }
 .highlight-box h3, .highlight-box h4 { margin-bottom: .6rem; }
 .highlight-box p:last-child { margin-bottom: 0; }
 
@@ -1349,10 +1384,7 @@ a.team-card:hover .team-card-blogs { color: var(--hu-coral-dark); }
 }
 .contribute-form .field-check input { margin-top: .25rem; flex: 0 0 auto; }
 .contribute-form .field-check label { font-weight: 400; font-family: var(--font-body); margin: 0; }
-.contribute-form .form-error {
-  margin-top: 1.25rem; padding: .9rem 1.1rem; border-radius: var(--radius-md);
-  background: #fff1ee; border-left: 4px solid var(--color-accent-salmon); color: var(--hu-ink);
-}
+.contribute-form .form-error { margin-top: 1.25rem; }
 .contribute-form button[aria-busy="true"] { opacity: .65; pointer-events: none; }
 
 /* ---------- Editable page content ---------- */
@@ -1418,10 +1450,10 @@ a.team-card:hover .team-card-blogs { color: var(--hu-coral-dark); }
 .org-about strong { font-weight: 700; color: var(--hu-ink); }
 .org-about blockquote {
   margin: 0 0 1rem;
-  padding-left: 1rem;
-  border-left: 3px solid var(--hu-border);
+  font-size: 1.05rem;
   color: var(--hu-text-muted);
 }
+.org-about blockquote::before { font-size: 2.6rem; height: 1.5rem; }
 .org-about img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
 .org-about hr { border: 0; border-top: 1px solid var(--hu-border); margin: 1.25rem 0; }
 
@@ -1465,18 +1497,26 @@ a.team-card:hover .team-card-blogs { color: var(--hu-coral-dark); }
 .contribute-form .extra-contact h3 { font-size: 1.05rem; margin: 0 0 .75rem; }
 
 /* ---------- Short forms (contact, newsletter) ---------- */
-.contact-form .form-error, .newsletter-form .form-error {
-  width: 100%; margin: 1rem 0 0; padding: .8rem 1rem; border-radius: var(--radius-md);
-  background: #fff1ee; border-left: 4px solid var(--color-accent-salmon); color: var(--hu-ink);
+.contact-form .form-error, .newsletter-form .form-error { width: 100%; margin: 1rem 0 0; }
+
+/* Error and thank-you messages: a soft rounded box led by a small round
+   badge (! or a tick), rather than a stripe. */
+.form-error:not([hidden]), .form-done {
+  display: flex; gap: .75rem; align-items: flex-start;
+  padding: .9rem 1.1rem; border-radius: 16px; color: var(--hu-ink);
 }
+.form-error:not([hidden]) { background: #fff1ee; border: 1px solid #f6cfc5; }
+.form-error::before, .form-done::before {
+  flex: 0 0 auto; width: 1.45rem; height: 1.45rem; margin-top: .05rem;
+  border-radius: 50%; display: grid; place-items: center;
+  font: 800 .85rem/1 var(--font-display); color: #fff;
+}
+.form-error::before { content: "!"; background: var(--hu-coral); }
+.form-done::before { content: "\2713"; background: var(--hu-green); }
 .contact-form button[aria-busy="true"], .newsletter-form button[aria-busy="true"] { opacity: .65; }
-.form-done {
-  padding: 1.1rem 1.25rem; border-radius: var(--radius-md);
-  background: var(--color-bg-alt); border-left: 4px solid var(--color-primary-dark);
-  color: var(--hu-ink); font-weight: 600;
-}
+.form-done { background: #EAF4E2; font-weight: 600; }
 .form-done:focus { outline: none; }
-.newsletter-box .form-done { background: rgba(255,255,255,.12); border-left-color: #fff; color: #fff; }
+.newsletter-box .form-done { background: rgba(255,255,255,.12); color: #fff; }
 .newsletter-small { width: 100%; margin: .25rem 0 0; font-size: .85rem; }
 .newsletter-box .newsletter-small a { color: #fff; text-decoration: underline; }
 

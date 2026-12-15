@@ -20,3 +20,6 @@ _to_delete/
 _site/
 node_modules/
 *.tar.gz
+
+# Files the Claude app saves into the project folder
+Claude outputs/
