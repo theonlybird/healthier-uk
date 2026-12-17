@@ -230,6 +230,90 @@ function table(rows) {
   };
 }
 
+// ---------------------------------------------------------- branded email
+/**
+ * The welcome and newsletter emails, in Healthier UK's colours and type.
+ *
+ * Email is not a web page: layout is tables with inline styles, because that is
+ * what Outlook and Gmail reliably render. Nunito / Nunito Sans load where the
+ * mail app allows web fonts (Apple Mail, iPhone, most Android); Gmail and
+ * Outlook fall back to Arial, which is close enough. The logo is a PNG, because
+ * Gmail and Outlook do not show SVG. The card has the same leaf-shaped corners
+ * as the notes on the website; Outlook squares them off, which is harmless.
+ *
+ * blocks: [{ p: 'text' } | { list: ['item', ...] }]
+ */
+const BRAND = {
+  cream: '#FBF7F0', creamDeep: '#F4EBDD', ink: '#234E4D', muted: '#5C6F6E',
+  green: '#4A9C33', coral: '#E2684F', paleGreen: '#EAF4E2',
+  display: "'Nunito', 'Trebuchet MS', Arial, sans-serif",
+  body: "'Nunito Sans', Arial, Helvetica, sans-serif",
+};
+
+function brandedEmail({ siteUrl, preheader, heading, blocks, button, footerNote }) {
+  const B = BRAND;
+  const para = (t) =>
+    `<p style="margin:0 0 16px;font-family:${B.body};font-size:16px;line-height:1.6;color:${B.ink}">${esc(t)}</p>`;
+  const list = (items) =>
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 18px;background:${B.paleGreen};border-radius:8px 22px 8px 22px">` +
+    `<tr><td style="padding:14px 18px 4px">` +
+    items.map((t) =>
+      `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px"><tr>` +
+      `<td valign="top" style="padding:2px 10px 0 0"><div style="width:20px;height:20px;line-height:20px;border-radius:10px;background:${B.green};color:#ffffff;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;text-align:center">&#10003;</div></td>` +
+      `<td valign="top" style="font-family:${B.body};font-size:15px;line-height:1.5;color:${B.ink}">${esc(t)}</td>` +
+      `</tr></table>`).join('') +
+    `</td></tr></table>`;
+
+  const content = blocks.map((b) => (b.list ? list(b.list) : para(b.p))).join('');
+
+  const buttonHtml = button
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px"><tr>` +
+      `<td bgcolor="${B.coral}" style="border-radius:999px">` +
+      `<a href="${esc(button.url)}" style="display:inline-block;padding:13px 26px;font-family:${B.display};font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;border-radius:999px">${esc(button.label)}</a>` +
+      `</td></tr></table>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<title>${esc(heading)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:${B.cream}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${B.cream}">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${B.cream}" style="background:${B.cream}">
+<tr><td align="center" style="padding:32px 12px 40px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
+    <tr><td style="padding:0 8px 22px">
+      <a href="${esc(siteUrl)}"><img src="${esc(siteUrl)}/assets/images/email-logo.png" width="180" height="55" alt="Healthier UK" style="display:block;border:0;width:180px;height:auto"></a>
+    </td></tr>
+    <tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:12px 44px 12px 44px;padding:36px 36px 30px">
+      <h1 style="margin:0 0 18px;font-family:${B.display};font-size:26px;line-height:1.25;font-weight:800;color:${B.ink}">${esc(heading)}</h1>
+      ${content}
+      ${buttonHtml}
+      <p style="margin:22px 0 0;font-family:${B.body};font-size:16px;line-height:1.6;color:${B.ink}">The Healthier UK team</p>
+    </td></tr>
+    <tr><td style="padding:22px 8px 0;font-family:${B.body};font-size:13px;line-height:1.6;color:${B.muted}">
+      ${esc(footerNote)}<br>
+      <a href="${esc(siteUrl)}/privacy.html" style="color:${B.green}">How we use your details</a>
+      &nbsp;&middot;&nbsp; <a href="${esc(siteUrl)}" style="color:${B.green}">healthieruk.org</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>`;
+
+  const text = [
+    heading, '',
+    ...blocks.flatMap((b) => (b.list ? b.list.map((t) => `  - ${t}`).concat('') : [b.p, ''])),
+    button ? `${button.label}: ${button.url}\n` : '',
+    'The Healthier UK team', '', '--', footerNote,
+    `How we use your details: ${siteUrl}/privacy.html`,
+  ].join('\n');
+
+  return { html, text };
+}
+
 export default async function handler(request) {
   const env = process.env;
   try {
@@ -415,26 +499,41 @@ export default async function handler(request) {
 
     // ---- 4. welcome email (best effort) ---------------------------------------
     try {
-      const listText = ticked.length
-        ? 'You asked to hear from us about:\n' + ticked.map((c) => `- ${c.label}`).join('\n')
-        : 'You did not tick any updates, so we will only contact you about your membership.';
-      const body = kind === 'subscribe'
-        ? `Thank you for signing up to the Healthier UK newsletter.\n\nTo stop receiving it, use the unsubscribe link in any newsletter, or simply reply to this email.`
-        : [
-            `Dear ${main.name || 'friend'},`,
-            `Thank you for joining Healthier UK${values.orgName ? ` on behalf of ${values.orgName}` : ''}.`,
-            listText,
-            wantsListing ? 'We will check your entry for the members page and add it soon.' : '',
-            'To change any of this, just reply to this email.',
-          ].filter(Boolean).join('\n\n');
-      const footer = `\n\nHealthier UK\n${siteUrl}\nHow we use your details: ${siteUrl}/privacy.html`;
+      const firstName = splitName(main.name || '').first_name;
+      const email = kind === 'subscribe'
+        ? brandedEmail({
+            siteUrl,
+            preheader: "You're on the list for the Healthier UK newsletter.",
+            heading: "You're signed up",
+            blocks: [
+              { p: 'Thank you for signing up to the Healthier UK newsletter. We will send you occasional updates on health creation policy, case studies from the four nations, and events you can come along to.' },
+              { p: 'To stop receiving it, use the unsubscribe link in any newsletter, or just reply to this email.' },
+            ],
+            button: { label: 'Visit Healthier UK', url: siteUrl },
+            footerNote: 'You are receiving this because this address was signed up to the newsletter at healthieruk.org.',
+          })
+        : brandedEmail({
+            siteUrl,
+            preheader: 'Thank you for joining the Healthier UK coalition.',
+            heading: 'Welcome to Healthier UK',
+            blocks: [
+              { p: `Dear ${firstName || 'friend'},` },
+              { p: `Thank you for joining Healthier UK${values.orgName ? ` on behalf of ${values.orgName}` : ''}. We are glad to have you with us.` },
+              ...(ticked.length
+                ? [{ p: 'You asked to hear from us about:' }, { list: ticked.map((c) => c.label) }]
+                : [{ p: 'You did not tick any updates, so we will only contact you about your membership.' }]),
+              ...(wantsListing ? [{ p: 'We will check your entry for the members page and add it soon.' }] : []),
+              { p: 'To change any of this, just reply to this email.' },
+            ],
+            button: { label: 'Explore Healthier UK', url: siteUrl },
+            footerNote: 'You are receiving this because you joined Healthier UK at healthieruk.org.',
+          });
       await sendMail(env, {
         to: main.email,
         replyTo: env.MAIL_TO,
         subject: kind === 'subscribe' ? "You're signed up to the Healthier UK newsletter" : 'Welcome to Healthier UK',
-        text: body + footer,
-        html: (body + footer).split('\n\n').map((p) =>
-          `<p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">${esc(p).replace(/\n/g, '<br>')}</p>`).join(''),
+        html: email.html,
+        text: email.text,
       });
     } catch (err) { /* the sign-up is recorded; a missing welcome email is not worth an error */ }
 
