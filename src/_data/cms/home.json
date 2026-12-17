@@ -1,11 +1,8 @@
 {
-  "seoTitle": "Healthier UK — a movement for everyone who wants a healthier country",
-  "seoDescription": "Healthier UK is an open coalition of people and organisations across England, Scotland, Wales and Northern Ireland, creating the conditions for health in everyday life. Anyone can join.",
-  "splashTagline": "A movement for everyone who wants to help build a healthier country.",
   "hero": {
     "eyebrow": "Open to everyone",
-    "heading": "Creating the conditions for a",
-    "highlight": "healthier UK",
+    "heading": "Creating the conditions for a healthier UK",
+    "highlight": "",
     "intro": "Health isn't made in hospitals. It's made in the streets we live on, the work we do, the people we know and the green space at the end of the road. Healthier UK brings together everyone working to make those conditions better — across all four nations.",
     "primaryButton": {
       "label": "Join the coalition",
@@ -214,5 +211,8 @@
       "url": "about-us.html"
     },
     "formHeading": "Send a quick message"
-  }
+  },
+  "splashTagline": "A movement for everyone who wants to help build a healthier country.",
+  "seoTitle": "Healthier UK — a movement for everyone who wants a healthier country",
+  "seoDescription": "Healthier UK is an open coalition of people and organisations across England, Scotland, Wales and Northern Ireland, creating the conditions for health in everyday life. Anyone can join."
 }
