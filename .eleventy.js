@@ -69,6 +69,14 @@ module.exports = function (eleventyConfig) {
   });
 
   /**
+   * markdownInline(text) — for a single line an editor can put **bold** or a
+   * [link](url) in, without it becoming its own paragraph. Same safe settings
+   * as `markdown` (no raw HTML). Line breaks are folded into spaces.
+   */
+  eleventyConfig.addFilter("markdownInline", (value) =>
+    value ? proseMarkdown.renderInline(String(value).replace(/\s*\n+\s*/g, " ")) : "");
+
+  /**
    * Resolve an image reference from either source to a usable URL.
    *
    * The CMS at /admin saves images as a path, because `public_folder` is set:

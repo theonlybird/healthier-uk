@@ -16,6 +16,219 @@ media_folder: assets/images
 public_folder: assets/images
 
 collections:
+  # ---------------------------------------------------------------- home page
+  # Every key in src/_data/cms/home.json must be declared here: the editor drops
+  # any field it does not know about when it saves.
+  - name: home
+    label: "Home page"
+    description: >
+      Every word and photo on the home page. The layout, icons, colours and the
+      two forms are fixed, so nothing you change here can break the page. Your
+      changes go live a minute or so after you save.
+    files:
+      - name: home
+        label: "Home page"
+        file: src/_data/cms/home.json
+        fields:
+          - name: hero
+            label: "Top of the page"
+            widget: object
+            fields:
+              - { name: eyebrow, label: "Small label above the heading", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: highlight, label: "Last words of the heading (shown in colour)", widget: string, required: false }
+              - { name: intro, label: "Introduction", widget: text }
+              - name: primaryButton
+                label: "Main button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+              - name: secondaryButton
+                label: "Second button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+              - name: stats
+                label: "The three big words"
+                label_singular: "big word"
+                widget: list
+                summary: "{{fields.number}} {{fields.label}}"
+                fields:
+                  - { name: number, label: "Big word", widget: string }
+                  - { name: label, label: "Small line under it", widget: string }
+              - { name: image, label: "Photo", widget: image }
+              - { name: imageAlt, label: "Description of the photo", widget: string,
+                  hint: "Read aloud by screen readers. Describe what is in the photo." }
+
+          - name: marquee
+            label: "Scrolling banner"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: "Line above the banner", widget: string }
+              - { name: items, label: "Scrolling phrases", label_singular: phrase, widget: list,
+                  field: { name: item, label: Phrase, widget: string } }
+              - { name: credit, label: "Line under the banner", widget: markdown, required: false,
+                  buttons: [bold, italic, link], editor_components: [], minimal: true,
+                  hint: "One line. Use bold for organisation names." }
+
+          - name: whoFor
+            label: "Who it's for"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: lead, label: "Introduction", widget: text }
+              - name: cards
+                label: "Cards"
+                label_singular: card
+                widget: list
+                summary: "{{fields.title}}"
+                hint: "Designed for four. The icons follow in order: heart, people, building, person."
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text }
+              - name: button
+                label: "Button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+
+          - name: beliefs
+            label: "What we believe"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - name: pillars
+                label: "Cards"
+                label_singular: card
+                widget: list
+                summary: "{{fields.title}}"
+                hint: "Designed for three. The tag colours follow in order: green, blue, gold."
+                fields:
+                  - { name: badge, label: "Coloured tag", widget: string, required: false }
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text }
+
+          - name: policy
+            label: "Transforming UK Health Policy"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: lead, label: "Introduction", widget: text }
+              - { name: boxHeading, label: "Highlighted box: heading", widget: string, required: false }
+              - { name: boxText, label: "Highlighted box: text", widget: text, required: false }
+              - { name: image, label: "Photo", widget: image, required: false }
+              - { name: imageAlt, label: "Description of the photo", widget: string, required: false }
+              - name: steps
+                label: "Numbered steps"
+                label_singular: step
+                widget: list
+                summary: "{{fields.title}}"
+                hint: "Numbered automatically, in this order."
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text }
+              - name: button
+                label: "Button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+
+          - name: quote
+            label: "Quote"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: text, label: "Quote", widget: text, required: false,
+                  hint: "Without quotation marks: they are added for you. Leave empty to hide the quote." }
+              - { name: attribution, label: "Who said it", widget: string, required: false }
+
+          - name: nations
+            label: "Four nations"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: lead, label: "Introduction", widget: text }
+              - name: cards
+                label: "Cards"
+                label_singular: card
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: url, label: "Links to", widget: string }
+                  - { name: text, label: Text, widget: text }
+
+          - name: gallery
+            label: "Photo gallery"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: lead, label: "Introduction", widget: text }
+              - name: images
+                label: "Photos"
+                label_singular: photo
+                widget: list
+                summary: "{{fields.alt}}"
+                hint: "Designed for eight. Drag to reorder."
+                fields:
+                  - { name: image, label: Photo, widget: image }
+                  - { name: alt, label: "Description of the photo", widget: string,
+                      hint: "Read aloud by screen readers." }
+
+          - name: newsletter
+            label: "Newsletter box"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: heading, label: "Heading", widget: string }
+              - { name: text, label: "Text", widget: text }
+
+          - name: talk
+            label: "Come and talk to us"
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: "Small label", widget: string }
+              - { name: heading, label: "Heading", widget: string }
+              - { name: lead, label: "Text", widget: text }
+              - name: primaryButton
+                label: "Main button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+              - name: secondaryButton
+                label: "Second button"
+                widget: object
+                fields:
+                  - { name: label, label: "Text", widget: string, required: false }
+                  - { name: url, label: "Links to", widget: string, required: false }
+              - { name: formHeading, label: "Heading above the message form", widget: string }
+
+          - name: splashTagline
+            label: "Line on the welcome screen"
+            widget: string
+            hint: "Shown under the logo on the animated welcome screen, the first time someone visits."
+          - { name: seoTitle, label: "Search-engine title", widget: string,
+              hint: "Shown in the browser tab and as the headline on Google." }
+          - { name: seoDescription, label: "Search-engine description", widget: text,
+              hint: "One or two sentences. Shown under the title on Google." }
+
   # ---------------------------------------------------------------- holding bay
   - name: submissions
     label: "Awaiting review"
