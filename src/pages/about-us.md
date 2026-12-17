@@ -1,7 +1,7 @@
 ---
 title: About Us
 heading: About Healthier UK
-lead: Healthier UK is a network of organisations and individuals working to support citizens in their neighbourhoods  to take more control of their lives to create better health for themselves and their communities.
+lead: Healthier UK is a coalition of organisations and individuals working to support citizens in their neighbourhoods  to take more control of their lives to create better health for themselves and their communities. It was initiated in 2026 by The College of Medicine with support from the British Society of Lifestyle Medicine and Intelligent Health. It belongs to everyone.
 leadIn: ''
 image: ''
 imageAlt: ''
