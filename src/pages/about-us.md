@@ -71,7 +71,27 @@ You see firsthand how health creation can have a positive impact. Join our coali
 
 Your research into health creation could help us develop a stronger, evidence-backed policy case for health creation. Join us to shine a spotlight on the challenge - and on the opportunity. 
 
-## Why Health Creation?
+## What we Believe
+
+#### Three ideas we keep comng back to
+
+#### The Shift
+
+##### Health is not made in clinics and hospitals
+
+It is made in everday life. True health creation focuses on factors that keepa population well, productive and resilient: secure housing and good work; strong relationships and safe neighbourhoods; access to nature and activity; and a good start in childhood. 
+
+#### The asset
+
+##### Health is something we grow
+
+Health stops being a cost to be managed and becomes an asst to be grown. The core role of the health departments should be to catalyse a shared national mission - not to remain the sole owner of a failing system. 
+
+#### The end-goal
+
+##### A healthy nation is a stronger nation
+
+A healthier workforce and a stronger economy;lower
 
 For decades, health policy in the UK has focused almost exclusively on managing sickness and acute hospital demand. Despite ever-increasing budgets, public health outcomes have stagnated, health inequalities have widened, and preventable chronic illness continues to surge.
 
