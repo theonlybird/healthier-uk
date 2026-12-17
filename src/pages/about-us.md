@@ -25,13 +25,19 @@ introImage: ''
 introImageAlt: ''
 ---
 
-## Who we are
+## Who is it for?
 
-The Healthier UK movement was set up in 2025 by The College of Medicine and The British Society of Lifestyle Medicine (BSLM) Leaders in these two organisations recognised from their extensive work that health is not created in the NHS, it is created at home1,  with people in their local place. 
+##### You don't need permission to join
 
-We have created an ambitious aim which resonates with the priorities set out in the Neighbourhood Health Framework and is based on a whole-system vision for healthy communities from a local government and community perspective. 
+Healthier UK isn't a member's society for experts. It's for anyone who can help create health where they are. Whether tou're a charity, a grassroots community group, a policymaker, a medical expert, a corporate or an individual who belives in our cause, we'd love you to get involved.
 
-Healthier UK is developing an active network for creating health with a range of national organisations in England from the statutory, voluntary and charitable and private sector. Our aim is to influence national policy to ensure health is woven into all new policies for the future. 
+##### Community Leaders
+
+You already know your neighbourhood better than any expert does. Bring what works, take back what others have learned.
+
+##### Charities and VCSE
+
+Add your voice to our coalition arguing for the shift from treating illness to creating health  and for funding to follow it.  
 
 <div class="highlight-box">
 
@@ -39,7 +45,31 @@ Healthier UK is developing an active network for creating health with a range of
 
 </div>
 
-![Community members walking and talking outdoors](assets/images/feature-walking.jpeg)
+![Community members walking and talking outdoors](/assets/images/Diwali.png)
+
+##### Councils, Mayors and Local Authorities
+
+Some Regions are already proving tmodel not a pilot hat this works. Connect with the people doing it and help make it the operating.
+
+##### Individuals
+
+Curious, frustrated, hopeful, or all three. Your own experiences matter to us: you don't need a title or an organisation behind you to join.
+
+##### Policymakers
+
+You can help make a difference to boost health outcomes while also driving growth across the UK. Get in touch to how policy can deliver successful health creation programmes nationwide.
+
+##### Businesses
+
+Business plays a crucial role both locally and nationally. From creating health with employees to supporting local communities and driving national policy business is at the heart of creating a healthier UK. 
+
+##### Health professionals and clinicians
+
+You see firsthand how health creation can have a positive impact. Join our coalition to drive a shift towards preventative care across all aspect'sof people's lives.
+
+##### Researchers
+
+Your research into health creation could help us develop a stronger, evidence-backed policy case for health creation. Join us to shine a spotlight on the challenge - and on the opportunity. 
 
 ## Why Health Creation?
 
