@@ -14,8 +14,8 @@
     },
     "stats": [
       {
-        "number": "It will always be free",
-        "label": "Everyone is welcome"
+        "number": "Always free",
+        "label": "Always welcoming"
       }
     ],
     "image": "feature-nature.jpeg",
@@ -87,7 +87,7 @@
       {
         "badge": "The shift",
         "title": "Health is not made in hospitals",
-        "text": "It is made in everyday life: in secure housing and good work, strong relationships and safe neighbourhoods, access to nature and activity, and a good start in childhood. These are the primary drivers that keep a population well, productive and resilient."
+        "text": "It is made in everyday life. True health creation focuses on the factors that keep a population well. Feeling safe at home with secure housing and safe streets; Feeling valued with good work, respected listened to and understood; and a sense of belonging with strong relationships."
       },
       {
         "badge": "The asset",
@@ -95,7 +95,7 @@
         "text": "Health stops being a cost to be managed and becomes an asset to be grown. The core role of the health departments should be to catalyse a shared national mission — not to remain the sole owner of a failing system."
       },
       {
-        "badge": "The prize",
+        "badge": "The end-goal",
         "title": "A healthy nation is a stronger nation",
         "text": "A healthier workforce and a stronger economy; lower long-term pressure on the NHS and the public finances; communities more resilient to the pandemics, extreme heat and floods this decade will bring — and a clear, distinctive health mission."
       }
@@ -104,7 +104,7 @@
   "policy": {
     "eyebrow": "The opportunity",
     "heading": "Transforming UK Health Policy",
-    "lead": "Britain has built a world-class service for treating illness. It has never built one for creating health. Doing so is the defining opportunity of this term — and it lowers long-term costs rather than adding to them.",
+    "lead": "Britain has built a world-class and first of its kind service for treating illness. We now need to build one for creating health. This is the defining opportunity of this generation. The NHS is under greater pressure than ever, with A&E admissions at a record high. Prioritising prevention and health creation lowers long-term costs rather than adding to them.",
     "boxHeading": "The Inheritance",
     "boxText": "Demand and spending keep rising while the nation's health falters. The move towards neighbourhood health is the right instinct — but it must amount to more than relocating top-down services. The opportunity now is to give it real purpose: health creation, led by places and communities.",
     "image": "feature-cycling.jpeg",
