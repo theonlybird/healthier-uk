@@ -21,7 +21,7 @@ nextLabel: ''
 description: Learn about Healthier UK, our vision for place-based health creation, and our coalition partners.
 section: about
 introHeading: ''
-introImage: ''
+introImage: /assets/images/gallery-5.jpeg
 introImageAlt: ''
 ---
 
