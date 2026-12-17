@@ -7,10 +7,10 @@ image: ''
 imageAlt: ''
 callout: ''
 ctaBox:
-  heading: Join the movement
-  text: Discover how your organisation can contribute to building a healthier, more resilient UK.
-  url: join.html
-  buttonLabel: Join the coalition
+  heading: Join us
+  text: Discover how your organisation can contribute to building a healthier, more resilient UK
+  url: https://healthieruk.org/admin/#/collections/forms/entries/join
+  buttonLabel: Join us
 featureCard: null
 cardsHeading: ''
 cards: []
