@@ -107,6 +107,18 @@
       "photo": "/assets/images/pasted-image-1797553729858.png",
       "order": 10,
       "description": ""
+    },
+    {
+      "published": true,
+      "name": "Zoe Metcalfe",
+      "slug": "zoemetcalf",
+      "role": "Head of Policy, Strategy and Influence at",
+      "orgSlug": "wsp",
+      "orgSuggested": "",
+      "orgDescriptionSuggested": "",
+      "photo": "/assets/images/pasted-image-1797554597341.png",
+      "order": 9,
+      "description": ""
     }
   ]
 }
