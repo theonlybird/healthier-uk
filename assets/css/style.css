@@ -665,21 +665,24 @@ body.revealing .page-shell { animation: page-rise 1s var(--ease) forwards; }
 }
 
 /* Stat strip */
+/* The "big words" share the row equally, however many there are: three
+   short ones sit side by side, a single phrase takes the full width. */
 .hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
   margin-top: 2.5rem;
   padding-top: 1.75rem;
   border-top: 2px dashed var(--hu-border);
 }
-@media (max-width: 460px) { .hero-stats { grid-template-columns: 1fr 1fr; } }
+.hero-stats > div { flex: 1 1 0; min-width: 7.5rem; }
+@media (max-width: 460px) { .hero-stats > div { flex-basis: calc(50% - .625rem); } }
 .hero-stat-num {
   font-family: var(--font-display);
   font-weight: 900;
   font-size: clamp(1.4rem, 2.4vw, 1.75rem);
   color: var(--hu-ink);
-  line-height: 1;
+  line-height: 1.1;
 }
 .hero-stat-label { font-size: .88rem; color: var(--hu-text-muted); margin-top: .3rem; }
 

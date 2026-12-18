@@ -57,7 +57,7 @@ collections:
                 summary: "{{fields.number}} {{fields.label}}"
                 fields:
                   - { name: number, label: "Big word", widget: string }
-                  - { name: label, label: "Small line under it", widget: string }
+                  - { name: label, label: "Small line under it", widget: string, required: false }
               - { name: image, label: "Photo", widget: image }
               - { name: imageAlt, label: "Description of the photo", widget: string,
                   hint: "Read aloud by screen readers. Describe what is in the photo." }
@@ -87,8 +87,21 @@ collections:
                 label_singular: card
                 widget: list
                 summary: "{{fields.title}}"
-                hint: "Designed for four. The icons follow in order: heart, people, building, person."
+                hint: "Each card has its own icon and colour. Pick the one that fits."
                 fields:
+                  - name: icon
+                    label: "Icon"
+                    widget: select
+                    required: false
+                    options:
+                      - { label: "Heart (green)", value: heart }
+                      - { label: "People (teal)", value: people }
+                      - { label: "Town hall (blue)", value: building }
+                      - { label: "Person (gold)", value: person }
+                      - { label: "Government building (purple)", value: government }
+                      - { label: "Briefcase (coral)", value: business }
+                      - { label: "Stethoscope (raspberry)", value: health }
+                      - { label: "Magnifying glass (indigo)", value: research }
                   - { name: title, label: Title, widget: string }
                   - { name: text, label: Text, widget: text }
               - name: button

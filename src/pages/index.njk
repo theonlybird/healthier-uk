@@ -16,12 +16,19 @@ pageShell: true
 #}
 {%- set h = cms.home -%}
 {%- set reveal = ["", " reveal-d1", " reveal-d2", " reveal-d3"] -%}
-{%- set whoIcons = [
-  '<svg viewBox="0 0 24 24" fill="none" stroke="#2F8F4E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="#2E9E9A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M15.5 20c0-2.6 1.3-4.4 3.2-4.4 1.2 0 2.3.8 2.8 2.1"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="#2A6BAA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/><path d="M9 11h.01M15 11h.01"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="#A96B06" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.4"/><path d="M4.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7"/></svg>'
-] -%}
+{#- Icons for the "Who it's for" cards. Each card picks one by name in the
+    editor; a card with none takes the next in this order. -#}
+{%- set iconOrder = ["heart", "people", "building", "person", "government", "business", "health", "research"] -%}
+{%- set whoIcons = {
+  heart:      { colour: "#2F8F4E", bg: "#E9F5E1", svg: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>' },
+  people:     { colour: "#2E9E9A", bg: "#E2F2F1", svg: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M15.5 20c0-2.6 1.3-4.4 3.2-4.4 1.2 0 2.3.8 2.8 2.1"/>' },
+  building:   { colour: "#2A6BAA", bg: "#E6F0FB", svg: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/><path d="M9 11h.01M15 11h.01"/>' },
+  person:     { colour: "#A96B06", bg: "#FDF0DA", svg: '<circle cx="12" cy="7.5" r="3.4"/><path d="M4.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7"/>' },
+  government: { colour: "#7B4E9E", bg: "#F1E9F7", svg: '<path d="M3.5 9.5 12 4l8.5 5.5z"/><path d="M3 20.5h18"/><path d="M4.5 17.5h15"/><path d="M6.5 10.5v6.5M10.2 10.5v6.5M13.8 10.5v6.5M17.5 10.5v6.5"/>' },
+  business:   { colour: "#C9553D", bg: "#FCE9E4", svg: '<rect x="3" y="7.5" width="18" height="12.5" rx="2.2"/><path d="M9 7.5V5.6c0-.9.7-1.6 1.6-1.6h2.8c.9 0 1.6.7 1.6 1.6v1.9"/><path d="M3 13h18"/><path d="M12 12v2"/>' },
+  health:     { colour: "#B23A6B", bg: "#FBE6EE", svg: '<path d="M6 3.5H5a1.5 1.5 0 0 0-1.5 1.5v4a5 5 0 0 0 10 0V5A1.5 1.5 0 0 0 12 3.5h-1"/><path d="M8.5 14v1.5a5 5 0 0 0 10 0V13"/><circle cx="18.5" cy="10.5" r="2.2"/>' },
+  research:   { colour: "#4B55A8", bg: "#E9EBF8", svg: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/><path d="M8 12.8v-1.6M10.5 12.8V8.4M13 12.8v-3"/>' }
+} -%}
 {%- set badgeClasses = ["badge", "badge badge-blue", "badge badge-sun"] -%}
 {%- set nationColours = ["#4A9C33", "#2E9E9A", "#4A8FD4", "#F5A623"] -%}
 
@@ -43,7 +50,7 @@ pageShell: true
             {% for s in h.hero.stats %}
             <div>
               <div class="hero-stat-num">{{ s.number }}</div>
-              <div class="hero-stat-label">{{ s.label }}</div>
+              {% if s.label %}<div class="hero-stat-label">{{ s.label }}</div>{% endif %}
             </div>
             {% endfor %}
           </div>
@@ -92,7 +99,8 @@ pageShell: true
       <div class="grid-4" style="gap:1.25rem;">
         {% for c in h.whoFor.cards %}
         <div class="join-card reveal{{ reveal[loop.index0 % 4] }}">
-          <div class="join-icon">{{ whoIcons[loop.index0 % 4] | safe }}</div>
+          {%- set ic = whoIcons[c.icon] or whoIcons[iconOrder[loop.index0 % 8]] %}
+          <div class="join-icon" style="background:{{ ic.bg }};"><svg viewBox="0 0 24 24" fill="none" stroke="{{ ic.colour }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ic.svg | safe }}</svg></div>
           <h3>{{ c.title }}</h3>
           <p>{{ c.text }}</p>
         </div>
@@ -267,11 +275,11 @@ pageShell: true
               </div>
               <div class="form-group">
                 <label class="form-label" for="home-name">Your name</label>
-                <input type="text" id="home-name" name="name" class="form-control" placeholder="Jane Doe" maxlength="100" required autocomplete="name">
+                <input type="text" id="home-name" name="name" class="form-control" placeholder="Jane Smith" maxlength="100" required autocomplete="name">
               </div>
               <div class="form-group">
                 <label class="form-label" for="home-email">Email address</label>
-                <input type="email" id="home-email" name="email" class="form-control" placeholder="jane@example.co.uk" maxlength="254" required autocomplete="email">
+                <input type="email" id="home-email" name="email" class="form-control" placeholder="jane.smith@example.co.uk" maxlength="254" required autocomplete="email">
               </div>
               <div class="form-group">
                 <label class="form-label" for="home-message">Message</label>
