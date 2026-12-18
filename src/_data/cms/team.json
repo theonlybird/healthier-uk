@@ -95,6 +95,18 @@
       "photo": "/assets/images/pasted-image-1788766333168.png",
       "order": 4,
       "description": ""
+    },
+    {
+      "published": true,
+      "name": "Sir Muir Gray",
+      "slug": "Sir Muir Gray",
+      "role": "CEO",
+      "orgSlug": "livelongerbetter",
+      "orgSuggested": "",
+      "orgDescriptionSuggested": "",
+      "photo": "/assets/images/pasted-image-1797553729858.png",
+      "order": 10,
+      "description": ""
     }
   ]
 }
