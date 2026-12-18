@@ -1,5 +1,5 @@
 ---
-title: Arms length bodies
+title: Working with Public Bodies
 heading: ''
 lead: Aligning national agencies across housing, nature, transport, and sports to create the conditions for population health.
 leadIn: ''
@@ -16,19 +16,19 @@ nextHref: combined-authorities.html
 nextLabel: Combined authorities →
 description: Engaging UK Arms length bodies to embed health creation into national infrastructure, housing, environment, and planning.
 section: about
-introHeading: ''
-introImage: ''
-introImageAlt: ''
 breadcrumbs:
   - label: England
     url: england.html
+introHeading: ''
+introImage: ''
+introImageAlt: ''
 ---
 
 ## Cross-government health creation
 
 ##### 
 
-Health is shaped far more by decisions made outside the Department of Health and Social Care (DHSC) than within it. As a result from the Parliamentary Launch of Healthier UK, six  Arms Length Bodies are now working together to pool resources, share knowledge and work together in the places where they have co-located projects.
+Health is shaped by decisions made outside the Department of Health and Social Care (DHSC) as well as within it. As a result from the Parliamentary Launch of Healthier UK, six  Arms Length Bodies are now working together to share outcomes, pool resources, use common metrics of success in a pilot with the Outdoor Region within the West Midlands Combined Authority in a unique innovative project. More information will follow.
 
 ![Natural infrastructure and green spaces](assets/images/feature-nature.jpeg)
 
