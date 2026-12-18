@@ -14,12 +14,12 @@
     },
     "stats": [
       {
-        "number": "Always free",
-        "label": "Always welcoming"
+        "number": "Always free and welcoming",
+        "label": "."
       }
     ],
-    "image": "feature-nature.jpeg",
-    "imageAlt": "Two women of different generations laughing together on a walk outdoors"
+    "image": "/assets/images/2 Sutton Community Dance.png",
+    "imageAlt": "Two women of diffeSutton Community Dance Project"
   },
   "marquee": {
     "label": "The everyday things that make us healthy",
