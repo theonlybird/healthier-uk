@@ -5,12 +5,12 @@
     "highlight": "",
     "intro": "Good health isn't made in hospitals. It's made in the streets we live on, the work we do, the people we know and the green space at the end of the road. Healthier UK is aiming to make those conditions better across all aspects of people's lives - and in turn, create a healthier nation. \nWorking closely with communities, health practitioners, policymakers, businesses, public bodies and individuals across all four nations, we are on a mission to create a truly healthy UK that prioritises prevention over cure. Our coalition is free to join and open to all.",
     "primaryButton": {
-      "label": "What we stand for",
-      "url": "about-us.html"
-    },
-    "secondaryButton": {
       "label": "Join the coalition",
       "url": "join.html"
+    },
+    "secondaryButton": {
+      "label": "",
+      "url": ""
     },
     "stats": [
       {

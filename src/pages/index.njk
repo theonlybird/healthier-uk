@@ -42,7 +42,7 @@ pageShell: true
           <h1>{{ h.hero.heading }}{% if h.hero.highlight %} <span class="highlight-word">{{ h.hero.highlight }}</span>{% endif %}</h1>
           <p class="italic-lead">{{ h.hero.intro }}</p>
           <div class="btn-group" style="margin-top:2rem;">
-            {% if h.hero.primaryButton.label %}<a href="{{ h.hero.primaryButton.url }}" class="btn btn-primary btn-lg">{{ h.hero.primaryButton.label }}</a>{% endif %}
+            {% if h.hero.primaryButton.label %}<a href="{{ h.hero.primaryButton.url }}" class="btn btn-accent btn-lg">{{ h.hero.primaryButton.label }}</a>{% endif %}
             {% if h.hero.secondaryButton.label %}<a href="{{ h.hero.secondaryButton.url }}" class="btn btn-outline btn-lg">{{ h.hero.secondaryButton.label }}</a>{% endif %}
           </div>
           {% if h.hero.stats.length %}

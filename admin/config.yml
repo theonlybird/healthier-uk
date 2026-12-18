@@ -39,14 +39,15 @@ collections:
               - { name: highlight, label: "Last words of the heading (shown in colour)", widget: string, required: false }
               - { name: intro, label: "Introduction", widget: text }
               - name: primaryButton
-                label: "Main button"
+                label: "Main button (orange)"
                 widget: object
                 fields:
                   - { name: label, label: "Text", widget: string, required: false }
                   - { name: url, label: "Links to", widget: string, required: false }
               - name: secondaryButton
-                label: "Second button"
+                label: "Second button (outlined)"
                 widget: object
+                hint: "Optional. Leave the text empty to show only the main button."
                 fields:
                   - { name: label, label: "Text", widget: string, required: false }
                   - { name: url, label: "Links to", widget: string, required: false }
