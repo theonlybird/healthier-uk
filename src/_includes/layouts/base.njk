@@ -5,7 +5,6 @@
 <a class="skip-link" href="#main">Skip to content</a>{% include "partials/header.njk" %}
 <main id="main">
 {{ content | safe }}
-{% if cta %}{% include "partials/cta.njk" %}{% endif %}
 </main>
 {% include "partials/footer.njk" %}
 <script src="assets/js/main.js"></script>{% if cms.site.turnstileSiteKey %}

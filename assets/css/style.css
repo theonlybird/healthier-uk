@@ -1024,6 +1024,7 @@ body.revealing .page-shell { animation: page-rise 1s var(--ease) forwards; }
 }
 .content-body img { border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin: 1.75rem 0; }
 .content-body a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.content-body a.btn { text-decoration: none; }  /* buttons in page text are buttons, not links */
 
 /* --------------------------------------------------------------------------
    13. Gallery & lightbox
@@ -1154,30 +1155,6 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
   text-align: center;
 }
 .toast-notice.show { transform: translate(-50%, 0); }
-
-/* --------------------------------------------------------------------------
-   15. CTA band
-   -------------------------------------------------------------------------- */
-.cta-band {
-  position: relative;
-  background: linear-gradient(140deg, #4A9C33 0%, #2F8F4E 55%, #2E9E9A 100%);
-  color: #fff;
-  border-radius: var(--radius-xl);
-  padding: clamp(2.25rem, 5vw, 4rem);
-  overflow: hidden;
-  text-align: center;
-}
-.cta-band h2 { color: #fff; }
-.cta-band p { color: rgba(255,255,255,.9); max-width: 620px; margin-left: auto; margin-right: auto; }
-.cta-band .btn-group { justify-content: center; margin-top: 1.75rem; }
-.cta-band::before, .cta-band::after {
-  content: "";
-  position: absolute;
-  border-radius: 46% 54% 58% 42% / 50% 44% 56% 50%;
-  background: rgba(255,255,255,.1);
-}
-.cta-band::before { width: 260px; height: 260px; top: -110px; left: -80px; }
-.cta-band::after  { width: 320px; height: 320px; bottom: -160px; right: -100px; }
 
 /* --------------------------------------------------------------------------
    16. Footer
